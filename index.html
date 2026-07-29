@@ -281,6 +281,10 @@
   .mx-chip.hold{background:var(--amber-b);color:#92400e;border:1px solid #fde68a}
   .mx-chip.done{background:var(--green-b);color:#065f46;border:1px solid #a7f3d0}
   .mx-chip .cst{opacity:.7;font-weight:400}
+  .mx-l1{display:block;font-weight:600}
+  .mx-duty{display:block;font-size:11px;color:#475569;margin-top:2px;font-weight:400}
+  .mx-checked{display:inline-block;margin-top:3px;font-size:10.5px;font-weight:700;color:#065f46;background:#d1fae5;border:1px solid #6ee7b7;border-radius:99px;padding:1px 7px}
+  .mx-chip.checked{box-shadow:inset 4px 0 0 #16a34a}
   .mx-empty{color:var(--faint);font-size:12px}
   table.matrix td.total-cell{font-family:var(--mono);font-weight:700;text-align:center;background:#f8fafc}
   table.matrix tr.unassigned-row td.person-cell{color:var(--red)}
@@ -969,7 +973,13 @@ function renderMatrix(){
   const ids=data.freelancers.map(f=>f.id);
   const buckets={}; ids.concat([""]).forEach(id=>buckets[id]={active:[],hold:[],done:[]});
   list.forEach(j=>{const b=buckets[j.who]||buckets[""];(b[j.status]||b.active).push(j);});
-  const cell=(arr,cls)=>arr.length?arr.map(j=>`<span class="mx-chip ${cls}">${esc(j.project||j.duty||"งาน")}${j.customer?` <span class="cst">· ${esc(j.customer)}</span>`:""}</span>`).join(""):`<span class="mx-empty">—</span>`;
+  const cell=(arr,cls)=>arr.length?arr.map(j=>{
+    const title=esc(j.project||j.duty||"งาน");
+    const cst=j.customer?` <span class="cst">· ${esc(j.customer)}</span>`:"";
+    const dutyLine=(j.duty&&j.project)?`<span class="mx-duty">🔧 ${esc(j.duty)}</span>`:"";
+    const chk=j.checked?`<span class="mx-checked">✅ ตรวจแล้ว</span>`:"";
+    return `<span class="mx-chip ${cls}${j.checked?" checked":""}"><span class="mx-l1">${title}${cst}</span>${dutyLine}${chk}</span>`;
+  }).join(""):`<span class="mx-empty">—</span>`;
   const rowFor=(id,isUn)=>{const b=buckets[id];const col=isUn?"#94a3b8":colorOf(id);const nm=isUn?"ยังไม่มอบหมาย":nameOf(id);
     const role=isUn?"":((data.freelancers.find(f=>f.id===id)||{}).role||"");
     const tot=b.active.length+b.hold.length+b.done.length;
