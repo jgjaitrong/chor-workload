@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แดชบอร์ดจัดสมดุลงานพนักงาน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0d1830; --ink-2:#1b2a4a; --steel:#1c5fd6; --steel-d:#1748a8; --steel-soft:#e9f0fd;
+    --paper:#f4f7fb; --card:#ffffff; --text:#1e293b; --muted:#64748b; --faint:#94a3b8;
+    --line:#e4e9f2; --line-2:#cdd6e5;
+    --green:#10b981; --green-b:#ecfdf5; --amber:#f59e0b; --amber-b:#fffbeb; --red:#ef4444; --red-b:#fef2f2;
+    --teal:#0d9488; --violet:#7c3aed;
+    --radius:16px; --shadow:0 4px 20px rgba(13,24,48,.07); --shadow-lg:0 14px 40px rgba(13,24,48,.16);
+    --mono:'JetBrains Mono',ui-monospace,'Sarabun',monospace;
+  }
+  *{box-sizing:border-box} html,body{margin:0;padding:0}
+  body{font-family:'Sarabun','Prompt','Noto Sans Thai',-apple-system,'Segoe UI',Tahoma,sans-serif;
+    background:var(--paper);color:var(--text);line-height:1.5;-webkit-font-smoothing:antialiased;padding-bottom:64px}
+  .wrap{max-width:1280px;margin:0 auto;padding:0 clamp(12px,3vw,26px)}
+  .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--faint);font-weight:600}
+
+  /* Header */
+  .app-header{background:linear-gradient(115deg,#0d1830 0%,#14294f 58%,#1b3e82 100%);color:#fff;position:relative;overflow:hidden;padding:22px clamp(14px,4vw,26px) 24px;box-shadow:var(--shadow-lg)}
+  .app-header::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
+    background-size:34px 34px;mask-image:linear-gradient(180deg,#000,transparent 85%)}
+  .app-header .wrap{position:relative;padding:0}
+  .h-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .mark{width:50px;height:50px;border-radius:13px;flex:none;display:grid;place-items:center;background:linear-gradient(135deg,#3b82f6,#1c5fd6);color:#fff;box-shadow:0 8px 20px rgba(28,95,214,.5)}
+  .mark svg{width:28px;height:28px}
+  .h-title{flex:1;min-width:210px}
+  .h-title .eyebrow{color:#8ea6d6}
+  .company{background:transparent;border:1px solid transparent;color:#fff;font-family:'Prompt',sans-serif;font-weight:600;font-size:clamp(19px,2.4vw,25px);border-radius:8px;padding:1px 6px;width:100%;margin-top:2px}
+  .company:focus{outline:none;background:rgba(255,255,255,.12)}
+  .h-sub{font-size:13px;color:#9fb2d8;margin-top:1px;padding-left:6px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px}
+  .btn{font-family:'Prompt','Sarabun',sans-serif;font-size:13.5px;font-weight:500;border:none;border-radius:10px;padding:9px 13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.15s;white-space:nowrap}
+  .btn:hover{transform:translateY(-1px)}
+  .btn-save{background:#10b981;color:#fff;font-weight:600;box-shadow:0 6px 16px rgba(16,185,129,.4)}
+  .btn-save:hover{background:#0ea371}
+  .btn-light{background:rgba(255,255,255,.14);color:#fff}
+  .btn-light:hover{background:rgba(255,255,255,.26)}
+  .btn-ghost{background:#fff;color:var(--steel);border:1px solid var(--line-2)}
+  .btn-ghost:hover{background:var(--steel-soft)}
+
+  /* Month bar */
+  .monthbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:12px 16px;margin:18px 0 0}
+  .mb-field{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:600;color:var(--ink)}
+  .mb-field input[type=month]{font-family:var(--mono);font-size:14px;border:1px solid var(--line-2);border-radius:9px;padding:7px 10px;background:#fff;color:var(--ink);cursor:pointer}
+  .chk{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;color:var(--muted);cursor:pointer}
+  .chk input{width:17px;height:17px;accent-color:var(--steel);cursor:pointer}
+  .mb-scope{margin-left:auto;font-size:12.5px;color:var(--faint);font-family:var(--mono)}
+
+  /* Tabs */
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 20px}
+  .tab{font-family:'Prompt',sans-serif;font-size:14.5px;font-weight:500;border:1px solid var(--line-2);background:#fff;color:var(--muted);border-radius:12px;padding:10px 20px;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:8px}
+  .tab:hover{border-color:var(--steel);color:var(--steel)}
+  .tab.active{background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:0 6px 16px rgba(13,24,48,.22)}
+  #calView,#dashView,#payView,#intakeView,#matrixView,#surveyView{display:none}
+  body.view-cal #calView,body.view-dash #dashView,body.view-pay #payView,body.view-intake #intakeView,body.view-matrix #matrixView,body.view-survey #surveyView{display:block}
+  body.view-cal #logView,body.view-dash #logView,body.view-pay #logView,body.view-intake #logView,body.view-matrix #logView,body.view-survey #logView{display:none}
+
+  /* KPIs */
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .kpi .k-label{font-size:12.5px;color:var(--muted);font-weight:500}
+  .kpi .k-val{font-family:var(--mono);font-size:26px;font-weight:700;color:var(--ink);margin-top:4px;line-height:1}
+  .kpi .k-val small{font-size:13px;color:var(--faint);font-weight:500}
+  .kpi.alert .k-val{color:var(--red)}
+  .kpi .k-bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--steel);opacity:.85}
+  .kpi.alert .k-bar{background:var(--red)} .kpi.money .k-bar{background:var(--teal)}
+
+  .view-toggle{display:flex;align-items:center;gap:9px;margin:0 0 16px;padding:0 2px;font-size:13.5px;color:var(--muted)}
+  .switch{position:relative;display:inline-flex;align-items:center;cursor:pointer}
+  .switch input{position:absolute;opacity:0;width:0;height:0}
+  .track{width:42px;height:24px;border-radius:99px;background:var(--line-2);transition:.2s;position:relative;flex:none}
+  .track::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+  .switch input:checked + .track{background:var(--steel)}
+  .switch input:checked + .track::after{transform:translateX(18px)}
+
+  .section{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:20px;overflow:hidden}
+  .section-head{padding:15px 20px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .section-head h2{font-family:'Prompt',sans-serif;font-size:17px;font-weight:600;color:var(--ink);margin:0;display:flex;align-items:center;gap:9px}
+  .section-head .hint{font-size:12.5px;color:var(--faint);margin-left:auto}
+  .section-body{padding:18px 20px 22px}
+
+  /* Balance board */
+  .board{display:flex;flex-direction:column;gap:12px}
+  .load-row{display:grid;grid-template-columns:44px 1fr;gap:13px;align-items:center}
+  .rank{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--faint);text-align:center}
+  .load-card{border:1px solid var(--line);border-radius:13px;padding:12px 15px;background:#fdfefe;transition:.15s}
+  .load-card:hover{box-shadow:0 4px 14px rgba(13,24,48,.08)}
+  .lc-top{display:flex;align-items:center;gap:11px;margin-bottom:9px}
+  .avatar{width:38px;height:38px;border-radius:11px;flex:none;display:grid;place-items:center;color:#fff;font-family:'Prompt',sans-serif;font-weight:600;font-size:16px}
+  .lc-name{font-family:'Prompt',sans-serif;font-weight:600;font-size:15.5px;color:var(--ink);line-height:1.15}
+  .lc-role{font-size:12px;color:var(--muted)}
+  .lc-status{margin-left:auto;font-family:'Prompt',sans-serif;font-size:12.5px;font-weight:600;padding:5px 12px;border-radius:99px;white-space:nowrap}
+  .bar-track{height:14px;border-radius:99px;background:#eef2f8;overflow:hidden;position:relative;box-shadow:inset 0 1px 2px rgba(0,0,0,.06)}
+  .bar-fill{height:100%;border-radius:99px;transition:width .5s cubic-bezier(.4,0,.2,1);min-width:3px}
+  .lc-metrics{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:10px}
+  .chip{font-size:12px;color:var(--ink-2);background:#f1f5fb;border:1px solid var(--line);border-radius:8px;padding:4px 9px;display:inline-flex;align-items:center;gap:5px}
+  .chip b{font-family:var(--mono);font-weight:700}
+  .chip.warn{background:var(--red-b);border-color:#fecaca;color:#b91c1c}
+
+  .cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:820px){.cmp-grid{grid-template-columns:1fr}}
+  .cmp-row{display:grid;grid-template-columns:120px 1fr auto;gap:11px;align-items:center;margin-bottom:11px}
+  .cmp-name{font-size:13.5px;font-weight:600;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:7px}
+  .cmp-name .dot{width:11px;height:11px;border-radius:3px;flex:none}
+  .cmp-val{font-family:var(--mono);font-size:13.5px;font-weight:700;color:var(--ink);white-space:nowrap;text-align:right}
+  .cmp-sub{font-size:11.5px;color:var(--faint);font-weight:400}
+  .balance-note{font-size:13px;color:var(--muted);margin-top:6px;padding:10px 14px;background:#f8fafc;border-radius:10px;border:1px dashed var(--line-2)}
+  .survey-wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .survey-num{font-family:var(--mono);font-size:30px;font-weight:700;color:var(--ink)}
+
+  /* Roster */
+  .roster{display:flex;flex-wrap:wrap;gap:10px}
+  .rost-card{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+  .rost-card .avatar{width:34px;height:34px;border-radius:9px;font-size:14px}
+  .rost-inputs{display:flex;flex-direction:column;gap:2px}
+  .rost-inputs input{border:1px solid transparent;border-radius:6px;padding:2px 5px;font:inherit;font-size:13.5px}
+  .rost-inputs input.nm{font-family:'Prompt',sans-serif;font-weight:600;color:var(--ink)}
+  .rost-inputs input.rl{font-size:11.5px;color:var(--muted)}
+  .rost-inputs input:focus{outline:none;border-color:var(--line-2);background:#f8fafc}
+  .rost-del{border:none;background:transparent;color:var(--faint);cursor:pointer;font-size:15px;padding:2px 4px;border-radius:6px}
+  .rost-del:hover{color:var(--red);background:var(--red-b)}
+
+  .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 16px}
+  .filters select{font-family:inherit;font-size:13.5px;border:1px solid var(--line-2);border-radius:9px;padding:7px 11px;background:#fff;color:var(--text);cursor:pointer}
+  .filters .fl-label{font-size:12.5px;color:var(--muted)}
+
+  .job{border:1px solid var(--line);border-left:5px solid var(--line-2);border-radius:13px;padding:13px 14px;background:#fdfefe;margin-bottom:12px;position:relative}
+  .job.done{border-left-color:var(--green);background:#fbfefc} .job.active{border-left-color:var(--steel)}
+  .job-top{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-bottom:10px}
+  .who-select{font-family:'Prompt',sans-serif;font-weight:600;font-size:13.5px;border:none;border-radius:9px;padding:7px 12px;cursor:pointer;color:#fff;-webkit-appearance:none;appearance:none;padding-right:28px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='white' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+  .status-btn{font-family:'Prompt',sans-serif;font-size:12.5px;font-weight:600;border-radius:99px;padding:6px 14px;cursor:pointer;border:1px solid;transition:.15s}
+  .status-btn.active{background:var(--steel-soft);color:var(--steel-d);border-color:#bcd3f7}
+  .status-btn.done{background:var(--green-b);color:#047857;border-color:#a7f3d0}
+  .job-tag{font-family:var(--mono);font-size:11px;color:#b45309;background:var(--amber-b);border:1px solid #fde68a;border-radius:7px;padding:3px 8px}
+  .job-del{margin-left:auto;width:28px;height:28px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--faint);cursor:pointer;display:grid;place-items:center;font-size:16px}
+  .job-del:hover{background:var(--red-b);color:var(--red);border-color:#fecaca}
+  .proj-input{width:100%;font-family:'Prompt',sans-serif;font-size:15px;font-weight:500;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:8px 11px;background:#fff}
+  .proj-input:focus{outline:none;border-color:var(--steel);box-shadow:0 0 0 3px rgba(28,95,214,.1)}
+  .job-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px;margin-top:10px}
+  .fld{display:flex;flex-direction:column;gap:3px}
+  .fld label{font-size:11px;color:var(--muted);font-weight:600;padding-left:2px}
+  .fld input{font-family:inherit;font-size:13.5px;border:1px solid var(--line);border-radius:8px;padding:8px 9px;background:#fff;color:var(--text);width:100%}
+  .fld input.num{font-family:var(--mono);font-weight:600}
+  .fld input:focus{outline:none;border-color:var(--steel);box-shadow:0 0 0 3px rgba(28,95,214,.1)}
+  .datefield{position:relative;display:flex;align-items:center}
+  .datefield .date-text{width:100%;font-family:var(--mono);font-weight:600;font-size:13.5px;border:1px solid var(--line);border-radius:8px;padding:8px 34px 8px 9px;background:#fff;color:var(--text)}
+  .datefield .date-text:focus{outline:none;border-color:var(--steel);box-shadow:0 0 0 3px rgba(28,95,214,.1)}
+  .date-pick{position:absolute;right:3px;top:50%;transform:translateY(-50%);border:none;background:transparent;cursor:pointer;font-size:15px;line-height:1;padding:4px;border-radius:6px}
+  .date-pick:hover{background:var(--steel-soft)}
+  .date-native{position:absolute;right:6px;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
+  .survey-btn{width:100%;font-size:13px;font-weight:600;border-radius:8px;padding:8px;cursor:pointer;border:1px solid;transition:.15s;font-family:'Sarabun',sans-serif}
+  .survey-btn.done{background:var(--green-b);color:#047857;border-color:#a7f3d0}
+  .survey-btn.pending{background:#fff5f5;color:#dc2626;border-color:#fecaca}
+  .survey-btn.none{background:#f1f5f9;color:#64748b;border-color:#e2e8f0}
+  .add-job{width:100%;border:1.5px dashed var(--line-2);background:transparent;color:var(--muted);border-radius:12px;padding:12px;cursor:pointer;font-family:'Prompt',sans-serif;font-size:14px;font-weight:500;transition:.15s}
+  .add-job:hover{border-color:var(--steel);color:var(--steel);background:var(--steel-soft)}
+  .empty{text-align:center;padding:40px 20px;color:var(--faint)}
+  .empty .big{font-size:15px;color:var(--muted);margin-bottom:4px;font-family:'Prompt',sans-serif}
+
+  /* Calendar */
+  .cal-legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-bottom:14px;font-size:13px}
+  .cal-legend .lg{display:inline-flex;align-items:center;gap:6px;color:var(--ink-2)}
+  .cal-legend .sw{width:13px;height:13px;border-radius:4px}
+  .cal-scroll{overflow-x:auto;border-radius:var(--radius);box-shadow:var(--shadow)}
+  .cal-grid{background:var(--card);overflow:hidden;border:1px solid var(--line);border-radius:var(--radius);min-width:760px}
+  .cal-dow{display:grid;grid-template-columns:repeat(7,1fr);background:var(--ink)}
+  .cal-dow div{color:#fff;text-align:center;padding:9px 4px;font-family:'Prompt',sans-serif;font-weight:500;font-size:13px}
+  .cal-dow div.sun{color:#fecaca} .cal-dow div.sat{color:#c7d2fe}
+  .cal-body{display:grid;grid-template-columns:repeat(7,1fr)}
+  .cal-cell{min-height:120px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 6px 8px;display:flex;flex-direction:column;gap:4px;background:#fff}
+  .cal-cell:nth-child(7n){border-right:none}
+  .cal-cell.empty{background:#f8fafc} .cal-cell.today{background:#fffbeb} .cal-cell.wknd{background:#fcfbff}
+  .cal-date{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--muted);display:flex;justify-content:space-between;min-height:18px}
+  .cal-cell.wknd .cal-date{color:var(--violet)}
+  .cal-entry{border-left:4px solid #94a3b8;border-radius:6px;padding:3px 7px;font-size:11px;line-height:1.3;color:#fff;overflow:hidden}
+  .cal-entry .ce-who{font-weight:700;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cal-entry .ce-proj{font-size:10.5px;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cal-more{font-size:10.5px;color:var(--faint);padding-left:3px}
+  .cal-unsched{margin-top:16px;background:#fff8f1;border:1px solid #fde3c7;border-radius:12px;padding:12px 15px}
+  .cal-unsched h4{margin:0 0 8px;font-size:13.5px;color:#b45309;font-family:'Prompt',sans-serif;font-weight:600}
+  .cal-unsched .u-item{font-size:12.5px;color:#7c2d12;padding:2px 0}
+
+  /* status select + HOLD */
+  .status-sel{font-family:'Prompt',sans-serif;font-weight:600;font-size:12.5px;border-radius:99px;padding:6px 26px 6px 12px;cursor:pointer;border:1px solid;-webkit-appearance:none;appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23666' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center}
+  .status-sel.active{background-color:var(--steel-soft);color:var(--steel-d);border-color:#bcd3f7}
+  .status-sel.done{background-color:var(--green-b);color:#047857;border-color:#a7f3d0}
+  .status-sel.hold{background-color:var(--amber-b);color:#b45309;border-color:#fde68a}
+  .job.hold{border-left-color:var(--amber);background:#fffdf7}
+  .kpi.hold .k-val{color:var(--amber)} .kpi.hold .k-bar{background:var(--amber)}
+  .cal-entry.hold{opacity:.5}
+  /* payout */
+  #payView{display:none} body.view-pay #payView{display:block}
+  body.view-pay #logView,body.view-pay #calView,body.view-pay #dashView{display:none}
+  .pay-banner{background:linear-gradient(120deg,#065f46,#047857);color:#fff;border-radius:var(--radius);padding:20px 22px;box-shadow:var(--shadow-lg);margin-bottom:20px;display:flex;flex-wrap:wrap;align-items:center;gap:16px}
+  .pay-banner .pb-ic{width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:26px;flex:none}
+  .pay-banner .pb-label{font-size:13px;color:#a7f3d0;font-weight:600}
+  .pay-banner .pb-date{font-family:'Prompt',sans-serif;font-size:clamp(18px,2.4vw,23px);font-weight:600;line-height:1.2}
+  .pay-banner .pb-total{margin-left:auto;text-align:right}
+  .pay-banner .pb-total .t-label{font-size:12.5px;color:#a7f3d0}
+  .pay-banner .pb-total .t-val{font-family:var(--mono);font-size:clamp(22px,3vw,30px);font-weight:700}
+  .pay-card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden}
+  .pay-card-head{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--line)}
+  .pay-card-head .pc-sub{font-size:12px;color:var(--muted)}
+  .pay-card-head .pc-total{margin-left:auto;text-align:right}
+  .pay-card-head .pc-total .v{font-family:var(--mono);font-size:19px;font-weight:700;color:#047857}
+  .pay-card-head .pc-total .l{font-size:11px;color:var(--muted)}
+  .pay-jobs{padding:4px 16px 12px}
+  .pay-job{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}
+  .pay-job:last-child{border-bottom:none}
+  .pay-job .pj-proj{font-weight:600;color:var(--ink);font-size:13.5px}
+  .pay-job .pj-meta{font-size:11.5px;color:var(--muted)}
+  .pay-job .pj-amt{margin-left:auto;font-family:var(--mono);font-weight:700;color:var(--ink);font-size:14px}
+  .pay-empty{padding:14px 16px;color:var(--faint);font-size:13px;text-align:center}
+  .pay-pending{font-size:12px;color:#b45309;background:var(--amber-b);border-top:1px solid #fde68a;padding:8px 16px}
+  .pay-note{font-size:12.5px;color:var(--muted);background:#f8fafc;border:1px dashed var(--line-2);border-radius:12px;padding:12px 15px;margin-top:6px;line-height:1.6}
+  /* customer field in job card */
+  .cust-input{width:100%;font-family:'Sarabun',sans-serif;font-size:13px;font-weight:600;color:var(--steel-d);border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:#f7faff;margin-bottom:7px}
+  .cust-input:focus{outline:none;border-color:var(--steel);background:#fff}
+  /* intake (distribute by customer) */
+  .intake-sum{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+  .intake-stat{flex:1;min-width:150px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 16px;box-shadow:var(--shadow)}
+  .intake-stat .n{font-family:var(--mono);font-size:24px;font-weight:700;color:var(--ink)}
+  .intake-stat .l{font-size:12.5px;color:var(--muted)}
+  .intake-stat.assigned .n{color:var(--green)} .intake-stat.unassigned .n{color:var(--red)}
+  .cust-group{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden}
+  .cust-group.has-unassigned{border-color:#fecaca}
+  .cust-head{display:flex;align-items:center;gap:10px;padding:11px 14px;background:linear-gradient(100deg,#eef2f8,#f6f9ff);border-bottom:1px solid var(--line)}
+  .cust-head .c-ic{width:32px;height:32px;border-radius:9px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:15px;flex:none}
+  .cust-head input{flex:1;min-width:120px;font-family:'Prompt',sans-serif;font-weight:600;font-size:15px;color:var(--ink);border:1px solid transparent;border-radius:8px;padding:4px 8px;background:transparent}
+  .cust-head input:focus{outline:none;background:#fff;border-color:var(--line-2)}
+  .cust-head .c-count{font-size:12px;color:var(--muted);white-space:nowrap}
+  .cust-body{padding:8px 12px 12px}
+  .intake-row{display:grid;grid-template-columns:1.7fr 1.1fr auto auto;gap:9px;align-items:center;padding:8px 6px;border-bottom:1px dashed var(--line)}
+  .intake-row:last-child{border-bottom:none}
+  .intake-row.unassigned{background:#fff7f7;border-radius:8px}
+  .ir-proj{display:flex;flex-direction:column;gap:1px;min-width:0}
+  .ir-proj input{font-family:inherit;font-size:14px;font-weight:600;color:var(--ink);border:1px solid transparent;border-radius:7px;padding:5px 8px;background:transparent}
+  .ir-proj input:focus{outline:none;background:#f8fafc;border-color:var(--line-2)}
+  .ir-proj .duty{font-size:12px;color:var(--muted);font-weight:400;padding-left:8px}
+  .assign-sel{font-family:'Prompt',sans-serif;font-weight:600;font-size:13px;border-radius:9px;padding:7px 12px;cursor:pointer;color:#fff;border:none;-webkit-appearance:none;appearance:none;padding-right:26px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='white' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center}
+  .assign-sel.none{background-color:#fee2e2;color:#b91c1c;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23b91c1c' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center}
+  .st-badge{font-size:11px;font-weight:600;border-radius:99px;padding:4px 10px;white-space:nowrap;text-align:center}
+  .st-badge.active{background:var(--steel-soft);color:var(--steel-d)} .st-badge.done{background:var(--green-b);color:#047857} .st-badge.hold{background:var(--amber-b);color:#b45309}
+  .ir-del{border:none;background:transparent;color:var(--faint);cursor:pointer;font-size:15px;padding:3px 5px;border-radius:6px}
+  .ir-del:hover{background:var(--red-b);color:var(--red)}
+  .add-proj{margin-top:6px;border:1px dashed var(--line-2);background:transparent;color:var(--muted);border-radius:8px;padding:7px 10px;cursor:pointer;font-size:12.5px;font-family:'Prompt',sans-serif;width:100%}
+  .add-proj:hover{border-color:var(--steel);color:var(--steel);background:var(--steel-soft)}
+  .proj-block{border:1px solid var(--line);border-radius:11px;padding:8px 10px 10px;margin-bottom:9px;background:#fbfdff}
+  .proj-head{display:flex;align-items:center;gap:8px;margin-bottom:3px}
+  .proj-head .p-ic{color:var(--faint);font-size:13px}
+  .proj-rename{flex:1;min-width:120px;font-family:'Prompt',sans-serif;font-weight:600;font-size:14px;color:var(--ink);border:1px solid transparent;border-radius:7px;padding:4px 8px;background:transparent}
+  .proj-rename:focus{outline:none;background:#fff;border-color:var(--line-2)}
+  .proj-head .p-count{font-size:11.5px;color:var(--muted);white-space:nowrap}
+  .add-person{margin-top:5px;border:1px dashed var(--line-2);background:transparent;color:var(--muted);border-radius:7px;padding:5px 9px;cursor:pointer;font-size:12px;font-family:'Prompt',sans-serif;width:100%}
+  .add-person:hover{border-color:var(--steel);color:var(--steel);background:var(--steel-soft)}
+  @media(max-width:700px){.intake-row{grid-template-columns:1fr auto;gap:6px}}
+  /* status matrix */
+  .matrix-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  table.matrix{border-collapse:collapse;width:100%;min-width:720px}
+  table.matrix th,table.matrix td{border:1px solid var(--line);padding:10px 12px;vertical-align:top;text-align:left}
+  table.matrix thead th{color:#fff;font-family:'Prompt',sans-serif;font-weight:500;font-size:13px}
+  table.matrix thead th.c-name{background:var(--ink)} table.matrix thead th.c-active{background:#1e3a8a} table.matrix thead th.c-hold{background:#92400e} table.matrix thead th.c-done{background:#065f46} table.matrix thead th.c-total{background:#334155}
+  table.matrix td.person-cell{white-space:nowrap;font-weight:600;background:#fafcff}
+  .mx-person{display:flex;align-items:center;gap:8px}
+  .mx-av{width:28px;height:28px;border-radius:8px;color:#fff;display:grid;place-items:center;font-family:'Prompt',sans-serif;font-weight:600;font-size:12px;flex:none}
+  .mx-chip{display:block;font-size:12px;border-radius:7px;padding:4px 8px;margin:3px 0;line-height:1.3}
+  .mx-chip.active{background:var(--steel-soft);color:#1e3a8a;border:1px solid #bcd3f7}
+  .mx-chip.hold{background:var(--amber-b);color:#92400e;border:1px solid #fde68a}
+  .mx-chip.done{background:var(--green-b);color:#065f46;border:1px solid #a7f3d0}
+  .mx-chip .cst{opacity:.7;font-weight:400}
+  .mx-empty{color:var(--faint);font-size:12px}
+  table.matrix td.total-cell{font-family:var(--mono);font-weight:700;text-align:center;background:#f8fafc}
+  table.matrix tr.unassigned-row td.person-cell{color:var(--red)}
+  /* clickable calendars */
+  #calBody .cal-entry{cursor:pointer}
+  #calBody .cal-entry:hover{filter:brightness(1.08)}
+  #surveyBody .cal-cell[data-day]{cursor:pointer;transition:.12s}
+  #surveyBody .cal-cell[data-day]:hover{background:#eef4ff;box-shadow:inset 0 0 0 2px var(--steel-soft)}
+  /* survey calendar entries — clear 3-state status + multi-surveyor */
+  .sv-entry{border:1px solid;border-left-width:5px;border-radius:8px;padding:4px 7px 5px;margin-bottom:4px;cursor:pointer;transition:.12s;background:#fff}
+  .sv-entry:hover{box-shadow:0 3px 10px rgba(13,24,48,.14);transform:translateY(-1px)}
+  .sv-entry .sv-status{display:flex;align-items:center;gap:4px;font-weight:700;font-size:10.5px;letter-spacing:.2px}
+  .sv-entry .sv-people{display:flex;flex-wrap:wrap;gap:2px 7px;margin:3px 0 1px}
+  .sv-entry .sv-person{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--ink-2)}
+  .sv-entry .sv-dot{width:9px;height:9px;border-radius:50%;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+  .sv-entry .sv-proj{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+  .sv-entry.sv-done{background:var(--green-b);border-color:#a7f3d0;border-left-color:var(--green)}
+  .sv-entry.sv-done .sv-status{color:#047857}
+  .sv-entry.sv-pending{background:var(--amber-b);border-color:#fde68a;border-left-color:var(--amber)}
+  .sv-entry.sv-pending .sv-status{color:#b45309}
+  .sv-entry.sv-missed{background:var(--red-b);border-color:#fecaca;border-left-color:var(--red)}
+  .sv-entry.sv-missed .sv-status{color:#dc2626}
+  .sv-entry.sv-missed .sv-person{color:#b91c1c;text-decoration:line-through;text-decoration-color:rgba(185,28,28,.55)}
+  .sv-entry.sv-missed .sv-proj{text-decoration:line-through}
+  /* survey legend */
+  .sv-legend-status{display:flex;flex-wrap:wrap;gap:8px 10px;margin-bottom:11px}
+  .sv-lg{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;border:1px solid;border-radius:99px;padding:4px 12px}
+  .sv-lg.sv-done{background:var(--green-b);border-color:#a7f3d0;color:#047857}
+  .sv-lg.sv-pending{background:var(--amber-b);border-color:#fde68a;color:#b45309}
+  .sv-lg.sv-missed{background:var(--red-b);border-color:#fecaca;color:#dc2626}
+  .sv-legend-ppl-label{font-size:12px;color:var(--faint);font-weight:600;margin-right:2px}
+  /* survey modal: multi-select surveyors + status segmented */
+  .sm-who-list{display:flex;flex-wrap:wrap;gap:7px}
+  .sm-who{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--line-2);border-radius:10px;padding:7px 12px 7px 10px;cursor:pointer;font-size:13.5px;font-weight:600;color:var(--ink-2);background:#fff;transition:.12s;user-select:none}
+  .sm-who .sm-swatch{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.1)}
+  .sm-who input{width:16px;height:16px;margin:0;cursor:pointer;accent-color:var(--steel)}
+  .sm-who.on{border-color:var(--steel);background:var(--steel-soft);color:var(--steel-d)}
+  .sm-status-seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .sm-status-seg .seg{font-family:'Prompt','Sarabun',sans-serif;font-size:12.5px;font-weight:600;border:1.5px solid var(--line-2);background:#fff;color:var(--muted);border-radius:10px;padding:10px 6px;cursor:pointer;transition:.12s;line-height:1.25;text-align:center}
+  .sm-status-seg .seg:hover{border-color:var(--faint)}
+  .sm-status-seg .seg.pending.on{background:var(--amber-b);border-color:var(--amber);color:#b45309}
+  .sm-status-seg .seg.done.on{background:var(--green-b);border-color:var(--green);color:#047857}
+  .sm-status-seg .seg.missed.on{background:var(--red-b);border-color:var(--red);color:#dc2626}
+  .survey-btn.missed{background:#fef2f2;color:#dc2626;border-color:#fecaca}
+  /* survey team mini (shown in work-log survey cell) */
+  .survey-team-mini{margin-top:6px;font-size:11px;color:var(--muted);line-height:1.6}
+  .survey-team-mini .stm-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:3px;vertical-align:middle;box-shadow:0 0 0 1px rgba(0,0,0,.1)}
+  .survey-team-mini .stm-edit{color:var(--steel);cursor:pointer;font-size:10.5px;font-weight:600;white-space:nowrap}
+  .survey-team-mini .stm-edit:hover{text-decoration:underline}
+  /* modal */
+  .modal-back{display:none;position:fixed;inset:0;background:rgba(13,24,48,.45);z-index:200;align-items:center;justify-content:center;padding:20px}
+  .modal-back.show{display:flex}
+  .modal{background:#fff;border-radius:16px;box-shadow:var(--shadow-lg);padding:20px 22px;width:min(420px,100%);max-height:90vh;overflow:auto}
+  .modal-title{font-family:'Prompt',sans-serif;font-weight:600;font-size:18px;color:var(--ink)}
+  .modal-date{font-family:var(--mono);font-size:14px;color:var(--steel-d);margin:2px 0 14px;font-weight:600}
+  .modal label{display:block;font-size:12.5px;color:var(--muted);font-weight:600;margin:10px 0 4px}
+  .modal input,.modal select{width:100%;font-family:inherit;font-size:14px;border:1px solid var(--line-2);border-radius:9px;padding:9px 11px;background:#fff;color:var(--text)}
+  .modal input:focus,.modal select:focus{outline:none;border-color:var(--steel);box-shadow:0 0 0 3px rgba(28,95,214,.1)}
+  .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+  footer{text-align:center;color:var(--faint);font-size:12.5px;margin-top:26px;line-height:1.7;padding:0 16px}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);color:#fff;padding:11px 20px;border-radius:12px;font-size:13.5px;box-shadow:var(--shadow-lg);opacity:0;transition:.3s;z-index:99;pointer-events:none}
+  .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+  @media(max-width:640px){.cmp-row{grid-template-columns:90px 1fr auto}.toolbar .btn span{display:none}}
+  @media print{
+    body{background:#fff;padding:0}
+    .no-print,.tabs,.toolbar,.add-job,.job-del,.rost-del,.view-toggle,.monthbar .chk{display:none!important}
+    .app-header{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .section,.kpi,.load-card,.cal-grid{box-shadow:none;break-inside:avoid}
+    .cal-cell{min-height:92px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+  /* ===== file link (.json) UI ===== */
+  .filebar{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:8px clamp(12px,3vw,28px);background:#eef2f8;border-bottom:1px solid var(--line);color:var(--muted);font-family:'Prompt',sans-serif}
+  .filebar .dot{width:8px;height:8px;border-radius:50%;background:var(--faint);flex:none}
+  .filebar.ok{background:#f0fdf4;color:#166534;border-color:#bbf7d0}.filebar.ok .dot{background:#22c55e}
+  .filebar.warn{background:#fff7ed;color:#9a3412;border-color:#fed7aa}.filebar.warn .dot{background:#f59e0b}
+  .filebar.err{background:#fef2f2;color:#991b1b;border-color:#fecaca}.filebar.err .dot{background:#ef4444}
+  .filebar.off .dot{background:var(--faint)}
+  .btn-link2{background:#0ea5e9;color:#fff;font-weight:600}.btn-link2:hover{background:#0284c7}
+  .btn-warn2{background:#f59e0b;color:#fff;font-weight:600}.btn-warn2:hover{background:#d97706}
+  #conflictBanner{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:200;background:#fff;border:2px solid #f59e0b;border-radius:14px;box-shadow:0 12px 34px rgba(0,0,0,.22);padding:12px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:92vw;font-size:13.5px;color:#7c2d12;font-family:'Prompt',sans-serif}
+  #conflictBanner button{border:none;border-radius:9px;padding:8px 12px;font-family:inherit;font-weight:600;font-size:13px;cursor:pointer}
+  #cbReload{background:#0ea5e9;color:#fff}#cbReload:hover{background:#0284c7}
+  #cbOverwrite{background:#fee2e2;color:#991b1b}#cbOverwrite:hover{background:#fecaca}
+  /* ปุ่มตรวจแล้ว */
+  .chk-btn{font-family:'Prompt','Sarabun',sans-serif;font-size:12px;font-weight:600;border:1.5px solid var(--line-2);background:#fff;color:var(--muted);border-radius:9px;padding:6px 10px;cursor:pointer;transition:.12s;white-space:nowrap}
+  .chk-btn:hover{border-color:#16a34a;color:#16a34a}
+  .chk-btn.on{background:#16a34a;border-color:#16a34a;color:#fff;box-shadow:0 2px 8px rgba(22,163,74,.35)}
+  .job.is-checked{box-shadow:inset 4px 0 0 #16a34a}
+  /* หน้าเข้าสู่ระบบ */
+  #authGate{position:fixed;inset:0;z-index:400;background:linear-gradient(160deg,#0f2350,#16337a 60%,#1c5fd6);display:flex;align-items:center;justify-content:center;padding:20px}
+  .gate-card{background:#fff;border-radius:20px;box-shadow:0 24px 70px rgba(0,0,0,.4);padding:34px 30px;width:100%;max-width:390px;text-align:center;font-family:'Sarabun',sans-serif}
+  .gate-logo{width:60px;height:60px;border-radius:16px;margin:0 auto 14px;background:linear-gradient(135deg,#3b82f6,#1c5fd6);display:grid;place-items:center;color:#fff;font-family:'Prompt',sans-serif;font-weight:700;font-size:16px;letter-spacing:1px;box-shadow:0 8px 20px rgba(28,95,214,.4)}
+  .gate-card h2{font-family:'Prompt',sans-serif;color:#0f2350;margin:0 0 6px;font-size:22px}
+  .gate-sub{color:#64748b;font-size:13.5px;margin:0 0 22px;line-height:1.55}
+  .gate-card label{display:block;text-align:left;font-size:13px;color:#0f2350;font-weight:600;margin:0 0 6px}
+  .gate-card input{width:100%;border:1.5px solid #cbd5e1;border-radius:11px;padding:12px 14px;font-family:'Sarabun',sans-serif;font-size:15px;margin-bottom:14px;text-align:center}
+  .gate-card input:focus{outline:none;border-color:#1c5fd6;box-shadow:0 0 0 3px rgba(28,95,214,.15)}
+  #gateCode{letter-spacing:8px;font-size:22px;font-weight:700;font-family:'Prompt',sans-serif}
+  .gate-btn{width:100%;background:#1c5fd6;color:#fff;border:none;border-radius:11px;padding:12px;font-family:'Prompt',sans-serif;font-weight:600;font-size:15px;cursor:pointer}
+  .gate-btn:hover{background:#1749a8}
+  .gate-link{background:none;border:none;color:#64748b;font-size:13px;cursor:pointer;margin-top:12px;font-family:'Sarabun',sans-serif}
+  .gate-msg{margin-top:14px;font-size:13px;min-height:18px}
+  .gate-msg.err{color:#dc2626}.gate-msg.ok{color:#16a34a}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="wrap">
+    <div class="h-top">
+      <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/><path d="M9 11h.01M15 11h.01"/></svg></div>
+      <div class="h-title">
+        <div class="eyebrow">Employee Workload Balancer</div>
+        <input class="company" id="company" value="บริษัทของฉัน — ทีมวิศวกรรม/สำรวจอาคาร" aria-label="ชื่อบริษัท">
+        <div class="h-sub">ทีมกรอกงาน/วันที่ของตัวเองได้ · ดูแยกรายเดือน · ดูปฏิทินว่าใครทำอะไรวันไหน</div>
+      </div>
+      <div class="toolbar no-print">
+        <button class="btn btn-save" id="saveBtn">💾 บันทึก</button>
+        <button class="btn btn-light" id="reloadFileBtn">🔄 <span>โหลดล่าสุด</span></button>
+        <button class="btn btn-light" id="downloadBtn">⬇️ <span>สำรองไฟล์</span></button>
+        <button class="btn btn-light" id="loadBtn">📂 <span>นำเข้าไฟล์</span></button>
+        <button class="btn btn-light" id="csvBtn">📊 <span>CSV</span></button>
+        <button class="btn btn-light" id="printBtn">🖨️ <span>พิมพ์</span></button>
+        <button class="btn btn-light" id="resetBtn">🔄 <span>ตัวอย่าง</span></button>
+        <button class="btn btn-light" id="logoutBtn" style="display:none">🚪 <span>ออกจากระบบ</span></button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="filebar no-print" id="fileState"><span class="dot"></span><span class="ftxt">กำลังเริ่ม…</span></div>
+
+<div class="wrap">
+  <div class="monthbar no-print">
+    <div class="mb-field">📅 เดือนที่ดู <input type="month" id="selMonth"></div>
+    <label class="chk"><input type="checkbox" id="allMonths"> ดูทุกเดือนรวมกัน</label>
+    <span class="mb-scope" id="mbScope"></span>
+  </div>
+
+  <div class="tabs no-print">
+    <button class="tab" id="tabIntake">📥 กระจายงาน</button>
+    <button class="tab active" id="tabLog">📋 บันทึกงาน</button>
+    <button class="tab" id="tabMatrix">📊 สรุปทีม</button>
+    <button class="tab" id="tabCal">🗓️ ปฏิทินทีม</button>
+    <button class="tab" id="tabSurvey">🔍 ปฏิทินสำรวจ</button>
+    <button class="tab" id="tabDash">⚖️ สมดุลงาน</button>
+    <button class="tab" id="tabPay">💰 จ่ายเงิน</button>
+  </div>
+
+  <!-- ===== WORK LOG ===== -->
+  <div id="logView">
+    <div class="section">
+      <div class="section-head"><h2>👥 รายชื่อพนักงาน</h2>
+        <button class="btn btn-ghost no-print" id="addFreelancer" style="margin-left:auto">➕ เพิ่มคน</button></div>
+      <div class="section-body"><div class="roster" id="roster"></div></div>
+    </div>
+    <div class="section">
+      <div class="section-head"><h2>📋 บันทึกงาน</h2><span class="hint" id="logCount"></span></div>
+      <div class="section-body">
+        <div class="filters no-print">
+          <span class="fl-label">กรอง:</span>
+          <select id="filterWho"><option value="">ทุกคน</option></select>
+          <select id="filterStatus"><option value="">ทุกสถานะ</option><option value="active">กำลังทำ</option><option value="done">เสร็จแล้ว</option><option value="hold">HOLD (หยุดชะงัก)</option></select>
+        </div>
+        <div id="jobs"></div>
+        <button class="add-job no-print" id="addJob">➕ เพิ่มงานใหม่</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== CALENDAR ===== -->
+  <div id="calView">
+    <div class="section">
+      <div class="section-head"><h2>🗓️ <span id="calTitle">ปฏิทินทีม</span></h2>
+        <span class="hint">ใครทำงานอะไร วันไหน · สีแยกตามคน</span>
+        <button class="btn btn-ghost no-print" onclick="window.print()">🖨️ พิมพ์</button></div>
+      <div class="section-body">
+        <div class="cal-legend" id="calLegend"></div>
+        <div class="cal-scroll"><div class="cal-grid">
+          <div class="cal-dow"><div class="sun">อาทิตย์</div><div>จันทร์</div><div>อังคาร</div><div>พุธ</div><div>พฤหัสบดี</div><div>ศุกร์</div><div class="sat">เสาร์</div></div>
+          <div class="cal-body" id="calBody"></div>
+        </div></div>
+        <div id="calUnsched"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== DASHBOARD ===== -->
+  <div id="dashView">
+    <div class="view-toggle no-print">
+      <label class="switch"><input type="checkbox" id="activeOnly"><span class="track"></span></label>
+      <span id="scopeTxt"></span>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="section">
+      <div class="section-head"><h2>⚖️ สมดุลภาระงาน — เรียงจากงานหนักสุด</h2>
+        <span class="hint">ดัชนี = เฉลี่ยจาก “จำนวนวัน” + “จำนวนงาน” เทียบกับคนที่มากสุด</span></div>
+      <div class="section-body"><div class="board" id="board"></div></div>
+    </div>
+    <div class="section">
+      <div class="section-head"><h2>📈 เปรียบเทียบรายคน</h2><span class="hint">ภาระงาน vs รายได้</span></div>
+      <div class="section-body">
+        <div class="cmp-grid">
+          <div><div class="eyebrow" style="margin-bottom:12px">ภาระงาน · จำนวนวันรวม</div><div id="cmpDays"></div></div>
+          <div><div class="eyebrow" style="margin-bottom:12px">รายได้ · บาทรวม</div><div id="cmpPay"></div></div>
+        </div>
+        <div class="balance-note" id="balanceNote"></div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-head"><h2>🔎 สถานะการสำรวจอาคาร</h2><span class="hint">นับเฉพาะงานที่ต้องสำรวจ</span></div>
+      <div class="section-body"><div class="survey-wrap" id="surveyWrap"></div></div>
+    </div>
+  </div>
+
+  <!-- ===== PAYOUT ===== -->
+  <div id="payView">
+    <div class="pay-banner" id="payBanner"></div>
+    <div id="payList"></div>
+    <div class="pay-note" id="payNote"></div>
+  </div>
+
+  <!-- ===== INTAKE (distribute by customer) ===== -->
+  <div id="intakeView">
+    <div class="intake-sum" id="intakeSum"></div>
+    <div class="section">
+      <div class="section-head"><h2>📥 กระจายงานตามลูกค้า</h2>
+        <span class="hint">เช็คว่ามอบงานให้ใครแล้วบ้าง · แถบแดง = ยังไม่มอบหมาย</span>
+        <button class="btn btn-ghost no-print" id="addCustomerJob" style="margin-left:auto">➕ เพิ่มงาน/ลูกค้าใหม่</button></div>
+      <div class="section-body"><div id="intakeList"></div></div>
+    </div>
+  </div>
+
+  <!-- ===== STATUS MATRIX ===== -->
+  <div id="matrixView">
+    <div class="section">
+      <div class="section-head"><h2>📊 สรุปทีม — ใครทำอะไร สถานะไหน</h2>
+        <span class="hint" id="matrixScope"></span>
+        <button class="btn btn-ghost no-print" onclick="window.print()">🖨️ พิมพ์</button></div>
+      <div class="section-body"><div class="matrix-wrap"><div id="matrixBox"></div></div></div>
+    </div>
+  </div>
+
+  <!-- ===== SURVEY CALENDAR ===== -->
+  <div id="surveyView">
+    <div class="section">
+      <div class="section-head"><h2>🔍 <span id="surveyTitle">ปฏิทินสำรวจ</span></h2>
+        <span class="hint">คลิกวันว่าง = เพิ่มนัด · คลิกที่นัด = แก้ไข (เลือกผู้สำรวจได้หลายคน + ตั้งสถานะ)</span>
+        <button class="btn btn-ghost no-print" onclick="window.print()">🖨️ พิมพ์</button></div>
+      <div class="section-body">
+        <div class="cal-legend" id="surveyLegend"></div>
+        <div class="cal-scroll"><div class="cal-grid">
+          <div class="cal-dow"><div class="sun">อาทิตย์</div><div>จันทร์</div><div>อังคาร</div><div>พุธ</div><div>พฤหัสบดี</div><div>ศุกร์</div><div class="sat">เสาร์</div></div>
+          <div class="cal-body" id="surveyBody"></div>
+        </div></div>
+        <div id="surveyUnsched"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    แดชบอร์ดจัดสมดุลงานพนักงาน · ข้อมูลบันทึกในเบราว์เซอร์นี้ · กด “💾 บันทึก” เพื่อยืนยัน และ “⬇️ ดาวน์โหลดไฟล์” เพื่อเก็บสำรอง/ส่งต่อ
+  </footer>
+</div>
+
+<input type="file" id="fileInput" accept="application/json,.json" style="display:none">
+
+<div id="surveyModal" class="modal-back">
+  <div class="modal">
+    <div class="modal-title" id="smTitle">🔍 เพิ่มนัดสำรวจอาคาร</div>
+    <div class="modal-date" id="smDate"></div>
+    <label>ลูกค้า</label><input id="smCust" placeholder="ชื่อลูกค้า">
+    <label>โครงการ / อาคาร</label><input id="smProj" placeholder="ชื่อโครงการ / อาคาร">
+    <label>ผู้ไปสำรวจ <span style="color:var(--faint);font-weight:400">(เลือกได้หลายคน เช่น 2–3 คน)</span></label>
+    <div id="smWhoList" class="sm-who-list"></div>
+    <label>สถานะการสำรวจ</label>
+    <div id="smStatus" class="sm-status-seg">
+      <button type="button" class="seg pending" data-sv="pending">⏳ รอสำรวจ</button>
+      <button type="button" class="seg done" data-sv="done">✅ สำรวจแล้ว</button>
+      <button type="button" class="seg missed" data-sv="missed">❌ ไม่ได้ไปสำรวจ</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="smDelete" style="margin-right:auto;color:var(--red);display:none">🗑 ลบนัดนี้</button>
+      <button class="btn btn-ghost" id="smCancel">ยกเลิก</button>
+      <button class="btn btn-save" id="smSave">➕ เพิ่มนัดสำรวจ</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="conflictBanner" style="display:none">
+  <span>🔔 มีคนอื่นเพิ่งบันทึกข้อมูล</span>
+  <button id="cbReload">🔄 โหลดล่าสุด (ใช้ของเขา)</button>
+  <button id="cbOverwrite">💾 เซฟทับ (ใช้ของฉัน)</button>
+</div>
+
+<div id="authGate" style="display:none">
+  <div class="gate-card">
+    <div class="gate-logo">CHOR</div>
+    <h2>เข้าสู่ระบบ</h2>
+    <p class="gate-sub">ระบบบันทึกงานทีม — เฉพาะทีมงานที่ได้รับเชิญเท่านั้น</p>
+    <div id="gateStep1">
+      <label for="gateEmail">อีเมลของคุณ</label>
+      <input type="email" id="gateEmail" placeholder="you@example.com" autocomplete="email">
+      <button class="gate-btn" id="gateSendBtn">ส่งรหัสเข้าอีเมล</button>
+    </div>
+    <div id="gateStep2" style="display:none">
+      <label>กรอกรหัส 6 หลักที่ส่งไปที่<br><b id="gateEmailShow"></b></label>
+      <input type="text" id="gateCode" inputmode="numeric" maxlength="6" placeholder="______" autocomplete="one-time-code">
+      <button class="gate-btn" id="gateVerifyBtn">เข้าสู่ระบบ</button>
+      <button class="gate-link" id="gateBackBtn">← เปลี่ยนอีเมล</button>
+    </div>
+    <div class="gate-msg" id="gateMsg"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const PAL=["#1c5fd6","#0d9488","#7c3aed","#db2777","#ea580c","#0891b2","#65a30d","#dc2626"];
+const THAI_MONTHS=["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+const EN_ABBR=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const THAI_ABBR=["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
+/* two-month cycle name, e.g. "Jul–Aug 2026" (or "Dec 2026–Jan 2027" across year) */
+function cycleLabel(sel){const c=payCycle(sel);const sM=+c.start.slice(5,7),sY=+c.start.slice(0,4),eM=+c.end.slice(5,7),eY=+c.end.slice(0,4);
+  return sY===eY?`${EN_ABBR[sM-1]}–${EN_ABBR[eM-1]} ${eY}`:`${EN_ABBR[sM-1]} ${sY}–${EN_ABBR[eM-1]} ${eY}`;}
+function thaiShort(iso){const x=String(iso).match(/^(\d{4})-(\d{2})-(\d{2})$/);return x?`${+x[3]} ${THAI_ABBR[+x[2]-1]} ${x[1]}`:"";}
+
+function sampleData(){return{
+  company:"บริษัทของฉัน — ทีมวิศวกรรม/สำรวจอาคาร",
+  activeOnly:false, selMonth:"2026-08", allMonths:false,
+  freelancers:[
+    {id:"f1",name:"สมชาย",role:"วิศวกรโครงสร้าง"},
+    {id:"f2",name:"วิภา",role:"เขียนแบบ / ออกแบบ"},
+    {id:"f3",name:"ธนา",role:"สำรวจอาคาร"},
+    {id:"f4",name:"กมล",role:"ประเมินราคา / ตรวจสอบ"},
+  ],
+  jobs:[
+    {who:"f1",customer:"บจก. เอบีซี พร็อพเพอร์ตี้",duty:"ตรวจสอบโครงสร้าง",project:"อาคารสำนักงาน ABC",start:"2026-08-04",end:"2026-08-15",days:12,buildings:3,survey:"done",surveyDate:"2026-08-05",pay:45000,status:"active"},
+    {who:"f1",customer:"บจก. เอ็กซ์วายแซด ดีเวลลอปเมนท์",duty:"สำรวจ+ประเมิน",project:"คอนโด XYZ",start:"2026-08-06",end:"2026-08-13",days:8,buildings:5,survey:"done",surveyDate:"2026-08-07",pay:30000,status:"done"},
+    {who:"f1",customer:"บจก. ดีอีเอฟ อินดัสทรี",duty:"ประเมินโครงสร้าง",project:"โรงงาน DEF",start:"2026-08-18",end:"2026-08-27",days:10,buildings:2,survey:"pending",surveyDate:"2026-08-19",pay:38000,status:"hold"},
+    {who:"f2",customer:"โรงเรียน GHI",duty:"เขียนแบบก่อสร้าง",project:"อาคารเรียนใหม่ GHI",start:"2026-08-05",end:"2026-08-10",days:6,buildings:1,survey:"none",surveyDate:"",pay:18000,status:"done"},
+    {who:"f2",customer:"บจก. เอบีซี พร็อพเพอร์ตี้",duty:"ออกแบบระบบไฟฟ้า/เขียนแบบ",project:"อาคารสำนักงาน ABC",start:"2026-08-12",end:"2026-08-16",days:5,buildings:1,survey:"none",surveyDate:"",pay:22000,status:"active"},
+    {who:"f3",customer:"บจก. เอบีซี พร็อพเพอร์ตี้",duty:"สำรวจหน้างาน",project:"อาคารสำนักงาน ABC",start:"2026-08-04",end:"2026-08-05",days:2,buildings:0,survey:"done",surveyDate:"2026-08-04",pay:8000,status:"active"},
+    {who:"f3",customer:"บจก. เจเคแอล รีเทล",duty:"สำรวจอาคาร",project:"ห้างสรรพสินค้า JKL",start:"2026-08-01",end:"2026-08-04",days:4,buildings:2,survey:"done",surveyDate:"2026-08-02",pay:16000,status:"done"},
+    {who:"f3",customer:"บจก. เอ็กซ์วายแซด ดีเวลลอปเมนท์",duty:"ตรวจสอบระบบ",project:"คอนโด XYZ",start:"2026-08-20",end:"2026-08-22",days:3,buildings:1,survey:"done",surveyDate:"2026-08-20",pay:12000,status:"active"},
+    {who:"f3",customer:"คุณสมศักดิ์ (เจ้าของอาคาร MNO)",duty:"สำรวจเบื้องต้น",project:"อาคารเก่า MNO",start:"2026-07-24",end:"2026-07-28",days:3,buildings:1,survey:"done",surveyDate:"2026-07-25",pay:14000,status:"done"},
+    {who:"f4",customer:"บจก. พีคิวอาร์ โลจิสติกส์",duty:"ตรวจรับงาน",project:"คลังสินค้า PQR",start:"2026-08-24",end:"2026-08-28",days:3,buildings:1,survey:"done",surveyDate:"2026-08-24",pay:20000,status:"done"},
+    {who:"f4",customer:"บจก. ดีอีเอฟ อินดัสทรี",duty:"ประเมินราคา",project:"โรงงาน DEF",start:"2026-08-25",end:"2026-08-26",days:2,buildings:1,survey:"pending",surveyDate:"",pay:9000,status:"active"},
+    {who:"",customer:"บจก. นิว บิสิเนส (ลูกค้าใหม่)",duty:"ตรวจสอบความปลอดภัย",project:"อาคารจอดรถ NEW",start:"",end:"",days:0,buildings:2,survey:"pending",surveyDate:"",pay:0,status:"active"},
+  ]
+};}
+
+const STORAGE_KEY="freelancer_workload_v2";
+let data=migrate(load()||sampleData());
+let nextId=seedNextId();
+let filterWho="", filterStatus="";
+
+function migrate(d){
+  if(!d.freelancers) d.freelancers=[]; if(!d.jobs) d.jobs=[];
+  d.jobs.forEach(j=>{
+    if(j.survey===undefined) j.survey = j.surveyed===true?"done":(j.surveyed===false?"pending":"pending");
+    if(j.start===undefined) j.start=""; if(j.end===undefined) j.end="";
+    if(j.days===undefined) j.days=0;
+    if(j.customer===undefined) j.customer="";
+    if(j.surveyDate===undefined) j.surveyDate="";
+    if(j.who===undefined) j.who="";
+    if(j.checked===undefined) j.checked=false;
+    /* survey can now be: pending(รอสำรวจ) / done(สำรวจแล้ว) / missed(ไม่ได้ไปสำรวจ) / none(ไม่ต้องสำรวจ) */
+    if(j.survey==="no") j.survey="none";
+    /* survey team: allow 2-3 people to survey one job together — array of freelancer ids */
+    if(j.surveyors===undefined||j.surveyors===null) j.surveyors = j.who ? [j.who] : [];
+    if(!Array.isArray(j.surveyors)) j.surveyors = j.surveyors ? [j.surveyors] : [];
+  });
+  if(d.selMonth===undefined||!d.selMonth) d.selMonth=firstMonth(d)||curMonth();
+  if(d.allMonths===undefined) d.allMonths=false;
+  if(d.activeOnly===undefined) d.activeOnly=false;
+  return d;
+}
+function curMonth(){const n=new Date();return n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0");}
+function firstMonth(d){const s=(d.jobs||[]).map(j=>j.start).filter(Boolean).sort();return s.length?s[0].slice(0,7):"";}
+function seedNextId(){let m=1;data.freelancers.forEach(f=>{const n=parseInt(String(f.id).replace(/\D/g,''));if(n>=m)m=n+1;});return m;}
+function save(){saveLocal();if(ONLINE&&session)scheduleCloud();}
+function saveLocal(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(data));}catch(e){}}
+function load(){try{const s=localStorage.getItem(STORAGE_KEY);return s?JSON.parse(s):null;}catch(e){return null;}}
+const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const num=v=>{const n=parseFloat(v);return isNaN(n)?0:n;};
+const baht=n=>"฿"+Math.round(n).toLocaleString("en-US");
+const colorOf=id=>{if(!id)return "#94a3b8";const i=data.freelancers.findIndex(f=>f.id===id);return i<0?"#94a3b8":PAL[i%PAL.length];};
+const nameOf=id=>{if(!id)return "ยังไม่มอบหมาย";const f=data.freelancers.find(f=>f.id===id);return f?f.name:"(ไม่ทราบ)";};
+const monthLabel=m=>{if(!m)return"";const[y,mo]=m.split("-").map(Number);return THAI_MONTHS[mo-1]+" "+y;};
+/* dates: store canonical ISO (YYYY-MM-DD), display DD/MM/YYYY everywhere */
+function toDisplay(iso){const m=String(iso||"").match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?`${m[3]}/${m[2]}/${m[1]}`:"";}
+function parseDisplay(s){const m=String(s||"").match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(!m)return"";const dd=+m[1],mm=+m[2],yy=+m[3];if(mm<1||mm>12||dd<1||dd>31)return"";const iso=`${yy}-${String(mm).padStart(2,"0")}-${String(dd).padStart(2,"0")}`;const t=new Date(iso);if(t.getMonth()+1!==mm||t.getDate()!==dd)return"";return iso;}
+function maskDate(v){const d=String(v).replace(/\D/g,"").slice(0,8);let o=d.slice(0,2);if(d.length>2)o+="/"+d.slice(2,4);if(d.length>4)o+="/"+d.slice(4,8);return o;}
+function dateField(idx,jf,iso,minIso){return `<div class="datefield">
+  <input class="date-text" type="text" inputmode="numeric" maxlength="10" placeholder="วว/ดด/ปปปป" data-idx="${idx}" data-jf="${jf}" value="${esc(toDisplay(iso))}">
+  <button type="button" class="date-pick" data-pick="${idx}:${jf}" title="เลือกจากปฏิทิน" tabindex="-1">📅</button>
+  <input type="date" class="date-native" data-native="${idx}:${jf}" value="${esc(iso||"")}" ${minIso?`min="${esc(minIso)}"`:""} tabindex="-1" aria-hidden="true">
+</div>`;}
+function autoDays(idx){const j=data.jobs[idx];if(j.start&&j.end&&j.start<=j.end&&(!j.days||num(j.days)===0)){const dd=Math.round((new Date(j.end)-new Date(j.start))/86400000)+1;if(dd>0){j.days=dd;const di=document.querySelector(`.job[data-idx="${idx}"] input[data-jf="days"]`);if(di)di.value=dd;}}}
+/* end date must be >= start date */
+function updateEndMin(idx){const en=document.querySelector(`.date-native[data-native="${idx}:end"]`);if(en)en.min=data.jobs[idx].start||"";}
+function enforceOrder(idx){const j=data.jobs[idx];if(j.start&&j.end&&j.end<j.start){j.end=j.start;
+  const et=document.querySelector(`.date-text[data-idx="${idx}"][data-jf="end"]`);if(et)et.value=toDisplay(j.end);
+  const en=document.querySelector(`.date-native[data-native="${idx}:end"]`);if(en)en.value=j.end;
+  toast("วันสิ้นสุดต้องไม่ก่อนวันเริ่ม — ปรับให้เท่ากับวันเริ่มแล้ว");}}
+
+/* scope for dashboard (by start-month unless allMonths) + activeOnly */
+function inSelMonth(j){ if(data.allMonths) return true; if(!j.start) return false; const c=payCycle(data.selMonth); const e=j.end||j.start; return j.start<=c.end && e>=c.start; }
+function scopeJobs(){ return data.jobs.filter(j=> inSelMonth(j) && (!data.activeOnly || j.status==="active")); }
+/* scope for list views (log/intake): jobs whose start is in the selected 26–25 cycle; undated always shown */
+function jobInScope(j){ if(data.allMonths) return true; if(!j.start) return true; const c=payCycle(data.selMonth); const e=j.end||j.start; return j.start<=c.end && e>=c.start; }
+/* build a calendar grid for an arbitrary date range (used for the 26–25 cycle window) */
+function calGrid(startISO,endISO,dayFn){
+  const pad=n=>String(n).padStart(2,"0");
+  const [sy,sm,sd]=startISO.split("-").map(Number), [ey,em,ed]=endISO.split("-").map(Number);
+  const start=new Date(sy,sm-1,sd), end=new Date(ey,em-1,ed);
+  const now=new Date(), todayISO=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+  const startDow=start.getDay(); let cells="",count=0;
+  for(let i=0;i<startDow;i++) cells+=`<div class="cal-cell empty"></div>`;
+  const cur=new Date(start);
+  while(cur<=end){
+    const ds=`${cur.getFullYear()}-${pad(cur.getMonth()+1)}-${pad(cur.getDate())}`;
+    const dow=cur.getDay(), wknd=(dow===0||dow===6), isT=ds===todayISO;
+    cells+=`<div class="cal-cell ${wknd?'wknd':''} ${isT?'today':''}" data-day="${ds}"><div class="cal-date"><span>${cur.getDate()}</span>${isT?'<span style="color:#d97706">วันนี้</span>':''}</div>${dayFn(ds)}</div>`;
+    cur.setDate(cur.getDate()+1); count++;
+  }
+  const trail=(7-((startDow+count)%7))%7; for(let i=0;i<trail;i++) cells+=`<div class="cal-cell empty"></div>`;
+  return cells;
+}
+
+/* ============ dashboard ============ */
+function computeStats(){
+  const list=scopeJobs(), per={};
+  data.freelancers.forEach(f=>per[f.id]={id:f.id,name:f.name,role:f.role,jobs:0,days:0,buildings:0,pay:0,pending:0,surveyReq:0,surveyDone:0,surveyMissed:0,noneB:0,hold:0});
+  list.forEach(j=>{const p=per[j.who];if(!p)return;
+    p.jobs++;p.days+=num(j.days);p.buildings+=num(j.buildings);p.pay+=num(j.pay);
+    if(j.status==="hold")p.hold++;
+    if(j.survey==="pending"){p.pending+=num(j.buildings);p.surveyReq+=num(j.buildings);}
+    else if(j.survey==="done"){p.surveyDone+=num(j.buildings);p.surveyReq+=num(j.buildings);}
+    else if(j.survey==="missed"){p.surveyMissed+=num(j.buildings);p.surveyReq+=num(j.buildings);}
+    else p.noneB+=num(j.buildings);
+  });
+  const arr=Object.values(per);
+  const maxDays=Math.max(1,...arr.map(p=>p.days)),maxJobs=Math.max(1,...arr.map(p=>p.jobs));
+  arr.forEach(p=>p.index=Math.round(((p.days/maxDays)+(p.jobs/maxJobs))/2*100));
+  return arr;
+}
+function levelOf(idx){
+  if(idx>=80)return{c:"var(--red)",bg:"var(--red-b)",tc:"#b91c1c",t:"งานเต็ม / เกินภาระ"};
+  if(idx>=55)return{c:"var(--amber)",bg:"var(--amber-b)",tc:"#b45309",t:"ค่อนข้างเยอะ"};
+  if(idx>=30)return{c:"var(--steel)",bg:"var(--steel-soft)",tc:"#1748a8",t:"กำลังพอดี"};
+  return{c:"var(--green)",bg:"var(--green-b)",tc:"#047857",t:"ยังว่าง รับได้อีก"};
+}
+function renderDash(){
+  const arr=computeStats();
+  const T=arr.reduce((a,p)=>({jobs:a.jobs+p.jobs,days:a.days+p.days,buildings:a.buildings+p.buildings,pay:a.pay+p.pay,pending:a.pending+p.pending,req:a.req+p.surveyReq,done:a.done+p.surveyDone,missed:a.missed+p.surveyMissed,none:a.none+p.noneB,hold:a.hold+p.hold}),{jobs:0,days:0,buildings:0,pay:0,pending:0,req:0,done:0,missed:0,none:0,hold:0});
+  document.getElementById("kpis").innerHTML=
+    kpi("จำนวนงาน",T.jobs,"","งาน")+kpi("จำนวนวันรวม",T.days,"","วัน")+kpi("อาคารทั้งหมด",T.buildings,"","อาคาร")+
+    kpi("ค่าจ้างรวม",baht(T.pay),"money","")+kpi("อาคารรอสำรวจ",T.pending,T.pending>0?"alert":"","อาคาร")+
+    kpi("งาน HOLD หยุดชะงัก",T.hold,T.hold>0?"hold":"","งาน");
+
+  const sorted=[...arr].sort((a,b)=>b.index-a.index);
+  document.getElementById("board").innerHTML=sorted.map((p,i)=>{
+    const lv=levelOf(p.index),col=colorOf(p.id);
+    return `<div class="load-row"><div class="rank">#${i+1}</div><div class="load-card">
+      <div class="lc-top"><div class="avatar" style="background:${col}">${esc((p.name||"?").trim().charAt(0)||"?")}</div>
+      <div><div class="lc-name">${esc(p.name||"(ไม่มีชื่อ)")}</div><div class="lc-role">${esc(p.role||"")}</div></div>
+      <div class="lc-status" style="background:${lv.bg};color:${lv.tc}">${lv.t} · ${p.index}%</div></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${p.index}%;background:${lv.c}"></div></div>
+      <div class="lc-metrics"><span class="chip">🗂 <b>${p.jobs}</b> งาน</span><span class="chip">📅 <b>${p.days}</b> วัน</span>
+      <span class="chip">🏢 <b>${p.buildings}</b> อาคาร</span><span class="chip">💵 <b>${baht(p.pay)}</b></span>
+      ${p.hold>0?`<span class="chip" style="background:var(--amber-b);border-color:#fde68a;color:#b45309">⏸ HOLD <b>${p.hold}</b></span>`:``}
+      ${p.pending>0?`<span class="chip warn">⚠ รอสำรวจ <b>${p.pending}</b></span>`:``}</div></div></div>`;
+  }).join("");
+
+  const maxDays=Math.max(1,...arr.map(p=>p.days)),maxPay=Math.max(1,...arr.map(p=>p.pay));
+  document.getElementById("cmpDays").innerHTML=arr.map(p=>cmpRow(p,p.days,maxDays,p.days+" วัน",colorOf(p.id),p.jobs+" งาน")).join("");
+  document.getElementById("cmpPay").innerHTML=arr.map(p=>{const sh=T.pay>0?Math.round(p.pay/T.pay*100):0;return cmpRow(p,p.pay,maxPay,baht(p.pay),colorOf(p.id),sh+"% ของทั้งหมด");}).join("");
+  const idx=arr.map(p=>p.index),spread=(Math.max(...idx)||0)-(Math.min(...idx)||0);
+  const pv=arr.map(p=>p.pay),payGap=(Math.max(...pv)||0)-(Math.min(...pv)||0);
+  const bstat=spread>=55?"⚠️ ภาระงานเหลื่อมล้ำมาก":spread>=30?"🟡 เริ่มมีความเหลื่อม":"🟢 ภาระงานค่อนข้างสมดุล";
+  document.getElementById("balanceNote").innerHTML=`${bstat} — ช่วงห่างดัชนีภาระงาน <b class="mono">${spread}%</b> · ช่วงห่างรายได้ <b class="mono">${baht(payGap)}</b> (${data.allMonths?"รวมทุกช่วงเวลา":"รอบ "+cycleLabel(data.selMonth)})`;
+
+  const total=T.req,pending=T.pending,done=T.done,missed=T.missed,pct=total>0?Math.round(done/total*100):0;
+  const ringCol=pending>0?'var(--amber)':(missed>0?'var(--red)':'var(--green)');
+  document.getElementById("surveyWrap").innerHTML=`
+    <div style="flex:none;position:relative;width:96px;height:96px">
+      <svg width="96" height="96" viewBox="0 0 96 96" style="transform:rotate(-90deg)">
+        <circle cx="48" cy="48" r="40" fill="none" stroke="#eef2f8" stroke-width="12"/>
+        <circle cx="48" cy="48" r="40" fill="none" stroke="${ringCol}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${2*Math.PI*40}" stroke-dashoffset="${2*Math.PI*40*(1-pct/100)}"/>
+      </svg><div style="position:absolute;inset:0;display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:20px;color:var(--ink)">${pct}%</div></div>
+    <div style="display:flex;gap:22px;flex-wrap:wrap">
+      <div><div class="survey-num" style="color:var(--green)">${done}</div><div style="font-size:12.5px;color:var(--muted)">✅ สำรวจแล้ว</div></div>
+      <div><div class="survey-num" style="color:${pending>0?'var(--amber)':'var(--faint)'}">${pending}</div><div style="font-size:12.5px;color:var(--muted)">⏳ รอสำรวจ</div></div>
+      <div><div class="survey-num" style="color:${missed>0?'var(--red)':'var(--faint)'}">${missed}</div><div style="font-size:12.5px;color:var(--muted)">❌ ไม่ได้ไปสำรวจ</div></div>
+      <div><div class="survey-num" style="color:var(--faint)">${T.none}</div><div style="font-size:12.5px;color:var(--muted)">➖ ไม่ต้องสำรวจ</div></div>
+    </div>`;
+  save();
+}
+function kpi(l,v,c,u){return `<div class="kpi ${c}"><div class="k-label">${l}</div><div class="k-val">${v}${u?` <small>${u}</small>`:""}</div><div class="k-bar"></div></div>`;}
+function cmpRow(p,val,max,txt,col,sub){const w=Math.round(val/max*100);return `<div class="cmp-row"><div class="cmp-name"><span class="dot" style="background:${col}"></span>${esc(p.name||"?")}</div><div class="bar-track"><div class="bar-fill" style="width:${w}%;background:${col}"></div></div><div class="cmp-val">${txt}<div class="cmp-sub">${sub}</div></div></div>`;}
+
+/* ============ roster + jobs ============ */
+function renderRoster(){
+  document.getElementById("roster").innerHTML=data.freelancers.map((f,i)=>{const col=PAL[i%PAL.length];
+    return `<div class="rost-card"><div class="avatar" style="background:${col}">${esc((f.name||"?").trim().charAt(0)||"?")}</div>
+      <div class="rost-inputs"><input class="nm" data-fid="${f.id}" data-ff="name" value="${esc(f.name)}" placeholder="ชื่อ">
+      <input class="rl" data-fid="${f.id}" data-ff="role" value="${esc(f.role)}" placeholder="หน้าที่/ตำแหน่ง"></div>
+      <button class="rost-del no-print" data-delf="${f.id}" title="ลบ">✕</button></div>`;}).join("");
+  const opts=`<option value="">ทุกคน</option>`+data.freelancers.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join("");
+  const fw=document.getElementById("filterWho");const cur=fw.value;fw.innerHTML=opts;fw.value=cur;
+}
+const SURVEY={
+  pending:{cls:"pending",t:"⏳ รอสำรวจ"},
+  done:{cls:"done",t:"✅ สำรวจแล้ว"},
+  missed:{cls:"missed",t:"❌ ไม่ได้ไปสำรวจ"},
+  none:{cls:"none",t:"➖ ไม่ต้องสำรวจ"}
+};
+/* survey-status display for the survey calendar (icon + label + card class) */
+const SVSTAT={
+  pending:{icon:"⏳",label:"รอสำรวจ",cls:"sv-pending"},
+  done:{icon:"✅",label:"สำรวจแล้ว",cls:"sv-done"},
+  missed:{icon:"❌",label:"ไม่ได้ไปสำรวจ",cls:"sv-missed"}
+};
+/* who actually goes to survey — array of ids (source of truth after migration); fall back to owner only for un-migrated data */
+function surveyTeam(j){if(Array.isArray(j.surveyors))return j.surveyors.filter(Boolean);return j.who?[j.who]:[];}
+const STATUS={active:"🔧 กำลังทำ",done:"✅ เสร็จแล้ว",hold:"⏸️ HOLD (หยุดชะงัก)"};
+function whoOptions(id){return `<option value="" ${!id?"selected":""}>— ยังไม่มอบหมาย —</option>`+data.freelancers.map(f=>`<option value="${f.id}" ${f.id===id?"selected":""}>${esc(f.name)}</option>`).join("");}
+function newJob(over){return Object.assign({who:"",customer:"",duty:"",project:"",start:"",end:"",days:0,buildings:0,survey:"pending",surveyDate:"",pay:0,status:"active",checked:false},over||{});}
+/* compact survey-team display for the work-log survey cell */
+function teamMiniHtml(j){const t=surveyTeam(j);
+  return t.length?("👥 "+t.map(id=>`<span class="stm-dot" style="background:${colorOf(id)}"></span>${esc(nameOf(id))}`).join(", ")):`<span style="color:var(--faint)">👤 ยังไม่ระบุผู้สำรวจ</span>`;}
+function renderJobs(){
+  const box=document.getElementById("jobs");
+  let list=data.jobs.map((j,idx)=>({j,idx})).filter(x=>jobInScope(x.j));
+  if(filterWho) list=list.filter(x=>x.j.who===filterWho);
+  if(filterStatus) list=list.filter(x=>x.j.status===filterStatus);
+  const scopeTxt=data.allMonths?"ทุกช่วงเวลา":`รอบ ${cycleLabel(data.selMonth)}`;
+  document.getElementById("logCount").textContent=`${scopeTxt} · ${list.length} งาน`;
+  if(!list.length){box.innerHTML=`<div class="empty"><div class="big">ยังไม่มีงานในเดือนนี้</div><div>กด “เพิ่มงานใหม่” เพื่อเริ่มบันทึก</div></div>`;return;}
+  box.innerHTML=list.map(({j,idx})=>{const col=colorOf(j.who);const sv=SURVEY[j.survey]||SURVEY.pending;
+    const noDate=!j.start;
+    return `<div class="job ${j.status}${j.checked?' is-checked':''}" data-idx="${idx}">
+      <div class="job-top">
+        <select class="who-select" data-idx="${idx}" data-jf="who" style="background:${col}">${whoOptions(j.who)}</select>
+        <select class="status-sel ${j.status}" data-idx="${idx}" data-jf="status">${Object.keys(STATUS).map(k=>`<option value="${k}" ${j.status===k?"selected":""}>${STATUS[k]}</option>`).join("")}</select>
+        ${noDate?`<span class="job-tag">⚠ ยังไม่ระบุวันที่</span>`:``}
+        <button class="chk-btn ${j.checked?'on':''}" data-toggle="checked" data-idx="${idx}" title="ทำเครื่องหมายว่าตรวจแล้ว">${j.checked?'✅ ตรวจแล้ว':'⬜ ตรวจแล้ว'}</button>
+        <button class="job-del no-print" data-deljob="${idx}" title="ลบงาน">✕</button>
+      </div>
+      <input class="cust-input" data-idx="${idx}" data-jf="customer" value="${esc(j.customer||"")}" placeholder="🏢 ชื่อลูกค้า">
+      <input class="proj-input" data-idx="${idx}" data-jf="project" value="${esc(j.project)}" placeholder="ชื่อโครงการ / อาคาร">
+      <div class="job-meta">
+        <div class="fld"><label>หน้าที่ที่ทำ</label><input data-idx="${idx}" data-jf="duty" value="${esc(j.duty)}" placeholder="เช่น ตรวจโครงสร้าง"></div>
+        <div class="fld"><label>วันที่เริ่ม</label>${dateField(idx,"start",j.start)}</div>
+        <div class="fld"><label>วันที่สิ้นสุด</label>${dateField(idx,"end",j.end,j.start)}</div>
+        <div class="fld"><label>จำนวนวันทำงาน</label><input class="num" type="number" min="0" data-idx="${idx}" data-jf="days" value="${esc(j.days)}"></div>
+        <div class="fld"><label>จำนวนอาคาร</label><input class="num" type="number" min="0" data-idx="${idx}" data-jf="buildings" value="${esc(j.buildings)}"></div>
+        <div class="fld"><label>การสำรวจ</label><button class="survey-btn ${sv.cls}" data-toggle="survey" data-idx="${idx}">${sv.t}</button>${j.survey!=="none"?`<div class="survey-team-mini">${teamMiniHtml(j)} · <span class="stm-edit" data-svedit="${idx}" title="แก้ไขทีมสำรวจ/สถานะ">✏️ แก้ทีมสำรวจ</span></div>`:""}</div>
+        <div class="fld"><label>วันที่สำรวจ</label>${dateField(idx,"surveyDate",j.surveyDate)}</div>
+        <div class="fld"><label>ค่าจ้าง (บาท)</label><input class="num" type="number" min="0" data-idx="${idx}" data-jf="pay" value="${esc(j.pay)}"></div>
+      </div></div>`;}).join("");
+}
+
+/* ============ calendar ============ */
+function renderCal(){
+  const c=payCycle(data.selMonth);
+  document.getElementById("calTitle").textContent=`ปฏิทินทีม — รอบ ${cycleLabel(data.selMonth)} (${thaiShort(c.start)} – ${thaiShort(c.end)})`;
+  document.getElementById("calLegend").innerHTML=data.freelancers.map((f,i)=>`<span class="lg"><span class="sw" style="background:${PAL[i%PAL.length]}"></span>${esc(f.name)}</span>`).join("");
+  const dayFn=ds=>{
+    const hits=data.jobs.map((j,idx)=>({j,idx})).filter(x=>x.j.start && x.j.start<=ds && (x.j.end||x.j.start)>=ds);
+    const shown=hits.slice(0,4).map(({j,idx})=>{const col=colorOf(j.who);const isHold=j.status==="hold";const isDone=j.status==="done";
+      return `<div class="cal-entry${isHold?' hold':''}" data-jidx="${idx}" style="background:${col};border-left-color:rgba(0,0,0,.25)" title="${esc(nameOf(j.who))} — ${esc(j.project)} (${esc(j.duty)})${isHold?' · HOLD':isDone?' · เสร็จแล้ว':''} · คลิกเพื่อไปแก้ในบันทึกงาน">
+        <div class="ce-who">${isHold?'⏸ ':isDone?'✓ ':''}${esc(nameOf(j.who))}</div><div class="ce-proj">${esc(j.project||j.duty||"งาน")}</div></div>`;}).join("");
+    const more=hits.length>4?`<div class="cal-more">+${hits.length-4} งาน</div>`:``;
+    return shown+more;
+  };
+  document.getElementById("calBody").innerHTML=calGrid(c.start,c.end,dayFn);
+  const unsched=data.jobs.filter(j=>!j.start && jobInScope(j));
+  document.getElementById("calUnsched").innerHTML=unsched.length?`<div class="cal-unsched"><h4>⚠️ งานที่ยังไม่ระบุวันที่ (${unsched.length}) — ใส่วันที่ในหน้า “บันทึกงาน” เพื่อให้ขึ้นปฏิทิน</h4>${unsched.map(j=>`<div class="u-item">• ${esc(nameOf(j.who))} — ${esc(j.project||"(ไม่มีชื่อโครงการ)")} ${esc(j.duty?("· "+j.duty):"")}</div>`).join("")}</div>`:"";
+}
+
+/* ============ payout (pay on 25th, completed jobs only) ============ */
+// pay cycle for selected month = 26th of previous month .. 25th of this month
+function payCycle(sel){
+  const [y,m]=String(sel||curMonth()).split("-").map(Number);
+  const pad=n=>String(n).padStart(2,"0");
+  const end=`${y}-${pad(m)}-25`;
+  let py=y,pm=m-1; if(pm<1){pm=12;py=y-1;}
+  const start=`${py}-${pad(pm)}-26`;
+  return {start,end,y,m};
+}
+function thaiDMY(iso){const x=String(iso).match(/^(\d{4})-(\d{2})-(\d{2})$/);return x?`${+x[3]} ${THAI_MONTHS[+x[2]-1]} ${x[1]}`:"";}
+function payoutStats(){
+  const per={}; data.freelancers.forEach(f=>per[f.id]={id:f.id,name:f.name,role:f.role,jobs:[],total:0,pendingVal:0,pendingCount:0});
+  const cyc=data.allMonths?null:payCycle(data.selMonth);
+  data.jobs.forEach(j=>{const p=per[j.who];if(!p)return;
+    const comp=String(j.end||j.start||"").slice(0,10);   // completion date = end (or start)
+    if(j.status==="done"){
+      const inCycle=data.allMonths?true:(comp && comp>=cyc.start && comp<=cyc.end);
+      if(inCycle){p.jobs.push(j);p.total+=num(j.pay);}
+    }else{
+      const inCycle=data.allMonths?true:(!j.start || j.start<=cyc.end);  // outstanding as of pay date
+      if(inCycle){p.pendingVal+=num(j.pay);p.pendingCount++;}
+    }
+  });
+  return Object.values(per);
+}
+function renderPay(){
+  const per=payoutStats();
+  const grand=per.reduce((s,p)=>s+p.total,0);
+  const cyc=payCycle(data.selMonth);
+  const payDateTxt=data.allMonths?"รวมงานที่เสร็จแล้วทั้งหมด (ทุกเดือน)":`จ่ายวันที่ 25 ${THAI_MONTHS[cyc.m-1]} ${cyc.y}`;
+  const rangeTxt=data.allMonths?"ทุกช่วงเวลา":`รอบงานที่เสร็จ ${thaiDMY(cyc.start)} – ${thaiDMY(cyc.end)}`;
+  document.getElementById("payBanner").innerHTML=`
+    <div class="pb-ic">💰</div>
+    <div><div class="pb-label">รอบการจ่ายเงิน · ${esc(rangeTxt)}</div><div class="pb-date">${payDateTxt}</div></div>
+    <div class="pb-total"><div class="t-label">ยอดรวมที่ต้องจ่ายรอบนี้</div><div class="t-val">${baht(grand)}</div></div>`;
+  document.getElementById("payList").innerHTML=per.map(p=>{
+    const col=colorOf(p.id);
+    const jobsHtml=p.jobs.length?p.jobs.map(j=>`<div class="pay-job">
+        <div><div class="pj-proj">${esc(j.project||"(ไม่มีชื่อโครงการ)")}</div>
+        <div class="pj-meta">${esc(j.duty||"")}${(j.end||j.start)?` · เสร็จ ${toDisplay(j.end||j.start)}`:""}</div></div>
+        <div class="pj-amt">${baht(num(j.pay))}</div></div>`).join(""):`<div class="pay-empty">— ยังไม่มีงานเสร็จในรอบนี้ —</div>`;
+    const pending=p.pendingCount>0?`<div class="pay-pending">⏳ งานที่ยังไม่เสร็จ: ${p.pendingCount} งาน (มูลค่า ${baht(p.pendingVal)}) — ยังไม่จ่ายจนกว่าจะเปลี่ยนเป็น “เสร็จแล้ว”</div>`:"";
+    return `<div class="pay-card">
+      <div class="pay-card-head"><div class="avatar" style="background:${col};width:36px;height:36px;border-radius:10px">${esc((p.name||"?").trim().charAt(0)||"?")}</div>
+        <div><div class="lc-name">${esc(p.name||"(ไม่มีชื่อ)")}</div><div class="pc-sub">${esc(p.role||"")} · เสร็จ ${p.jobs.length} งาน</div></div>
+        <div class="pc-total"><div class="v">${baht(p.total)}</div><div class="l">รวมที่ต้องจ่าย</div></div></div>
+      <div class="pay-jobs">${jobsHtml}</div>${pending}</div>`;
+  }).join("");
+  const undated=data.jobs.filter(j=>j.status==="done" && !(j.end||j.start)).length;
+  const undatedNote=(!data.allMonths && undated>0)?` · ⚠ มีงานเสร็จที่ยังไม่ระบุวันที่ ${undated} งาน (ใส่วันที่สิ้นสุดเพื่อจัดเข้ารอบจ่าย)`:"";
+  document.getElementById("payNote").innerHTML=`หมายเหตุ: รอบจ่ายเงิน = งานที่เสร็จระหว่าง <b>วันที่ 26 ของเดือนก่อน ถึง 25 ของเดือนนี้</b> (1 เดือนพอดี) นับตาม “วันที่สิ้นสุดงาน” · จ่ายเฉพาะงานสถานะ “เสร็จแล้ว” — งาน “กำลังทำ”/“HOLD” ยังไม่จ่าย · งานที่เสร็จหลังวันที่ 25 จะไปอยู่รอบเดือนถัดไปโดยอัตโนมัติ (เลือก “เดือนที่ดู” ด้านบนเพื่อสลับรอบ)${undatedNote}`;
+}
+
+/* ============ intake (distribute by customer) ============ */
+function renderIntake(){
+  const jobs=data.jobs.map((j,idx)=>({j,idx})).filter(x=>jobInScope(x.j));
+  const total=jobs.length, unassigned=jobs.filter(x=>!x.j.who).length;
+  const custCount=new Set(jobs.map(x=>x.j.customer||"(ไม่ระบุ)")).size;
+  const projCount=new Set(jobs.map(x=>`${x.j.customer||""}||${x.j.project||""}`)).size;
+  document.getElementById("intakeSum").innerHTML=
+    `<div class="intake-stat"><div class="n">${custCount}</div><div class="l">ลูกค้า</div></div>
+     <div class="intake-stat"><div class="n">${projCount}</div><div class="l">โครงการ</div></div>
+     <div class="intake-stat"><div class="n">${total}</div><div class="l">คน-งาน (ผู้รับผิดชอบ)</div></div>
+     <div class="intake-stat unassigned"><div class="n">${unassigned}</div><div class="l">ยังไม่มอบหมาย</div></div>`;
+  const byCust={}; jobs.forEach(x=>{const c=x.j.customer||"(ไม่ระบุลูกค้า)";(byCust[c]=byCust[c]||[]).push(x);});
+  const custNames=Object.keys(byCust).sort((a,b)=>a==="(ไม่ระบุลูกค้า)"?1:b==="(ไม่ระบุลูกค้า)"?-1:a.localeCompare(b,'th'));
+  document.getElementById("intakeList").innerHTML=custNames.map(cn=>{
+    const realCust=cn==="(ไม่ระบุลูกค้า)"?"":cn; const items=byCust[cn];
+    const unCnt=items.filter(x=>!x.j.who).length, hasUn=unCnt>0;
+    const byProj={}; items.forEach(x=>{const pk=x.j.project||"(ยังไม่ตั้งชื่อโครงการ)";(byProj[pk]=byProj[pk]||[]).push(x);});
+    const projNames=Object.keys(byProj);
+    const projBlocks=projNames.map(pn=>{
+      const realProj=pn==="(ยังไม่ตั้งชื่อโครงการ)"?"":pn; const people=byProj[pn];
+      const punc=people.filter(x=>!x.j.who).length;
+      const rows=people.map(({j,idx})=>{
+        const stTxt=j.status==="done"?"✅ เสร็จ":j.status==="hold"?"⏸ HOLD":"🔧 กำลังทำ";
+        const col=colorOf(j.who);
+        return `<div class="intake-row ${!j.who?'unassigned':''}">
+          <div class="ir-proj"><input data-idx="${idx}" data-jf="duty" value="${esc(j.duty)}" placeholder="หน้าที่ที่ช่วย เช่น คำนวณ / เขียนแบบ / สำรวจ"></div>
+          <select class="assign-sel ${!j.who?'none':''}" data-idx="${idx}" data-jf="who" style="${j.who?`background:${col}`:''}">${whoOptions(j.who)}</select>
+          <span class="st-badge ${j.status}">${stTxt}</span>
+          <button class="ir-del no-print" data-deljob="${idx}" title="ลบคนนี้ออกจากงาน">✕</button></div>`;
+      }).join("");
+      return `<div class="proj-block">
+        <div class="proj-head"><span class="p-ic">📁</span><input class="proj-rename" data-oldcust="${esc(realCust)}" data-oldproj="${esc(realProj)}" value="${esc(realProj)}" placeholder="(ชื่อโครงการ / อาคาร)">
+          <span class="p-count">${people.length} คน${punc>0?` · <span style="color:var(--red)">ยังไม่มอบ ${punc}</span>`:''}</span></div>
+        ${rows}
+        <button class="add-person no-print" data-addcust="${esc(realCust)}" data-addproj="${esc(realProj)}">➕ เพิ่มคนช่วยงานนี้</button></div>`;
+    }).join("");
+    return `<div class="cust-group ${hasUn?'has-unassigned':''}">
+      <div class="cust-head"><div class="c-ic">🏢</div>
+        <input class="cust-rename" data-oldcust="${esc(realCust)}" value="${esc(realCust)}" placeholder="(พิมพ์ชื่อลูกค้า)">
+        <span class="c-count">${projNames.length} โครงการ · ${items.length} คน${hasUn?` · <span style="color:var(--red)">ยังไม่มอบ ${unCnt}</span>`:` · <span style="color:var(--green)">มอบครบ ✓</span>`}</span></div>
+      <div class="cust-body">${projBlocks}<button class="add-proj no-print" data-addcust="${esc(realCust)}">➕ เพิ่มโครงการใหม่ให้ลูกค้ารายนี้</button></div></div>`;
+  }).join("") || `<div class="empty"><div class="big">ยังไม่มีงาน</div><div>กด “เพิ่มงาน/ลูกค้าใหม่” เพื่อเริ่มกระจายงาน</div></div>`;
+}
+
+/* ============ status matrix (who does what, by status) ============ */
+function renderMatrix(){
+  document.getElementById("matrixScope").textContent=(data.allMonths?"ทุกช่วงเวลา":`รอบ ${cycleLabel(data.selMonth)}`)+" · แยกตามสถานะ";
+  const list=data.jobs.filter(j=> inSelMonth(j) || !j.start );
+  const ids=data.freelancers.map(f=>f.id);
+  const buckets={}; ids.concat([""]).forEach(id=>buckets[id]={active:[],hold:[],done:[]});
+  list.forEach(j=>{const b=buckets[j.who]||buckets[""];(b[j.status]||b.active).push(j);});
+  const cell=(arr,cls)=>arr.length?arr.map(j=>`<span class="mx-chip ${cls}">${esc(j.project||j.duty||"งาน")}${j.customer?` <span class="cst">· ${esc(j.customer)}</span>`:""}</span>`).join(""):`<span class="mx-empty">—</span>`;
+  const rowFor=(id,isUn)=>{const b=buckets[id];const col=isUn?"#94a3b8":colorOf(id);const nm=isUn?"ยังไม่มอบหมาย":nameOf(id);
+    const role=isUn?"":((data.freelancers.find(f=>f.id===id)||{}).role||"");
+    const tot=b.active.length+b.hold.length+b.done.length;
+    return `<tr class="${isUn?'unassigned-row':''}"><td class="person-cell"><div class="mx-person"><div class="mx-av" style="background:${col}">${esc((nm||"?").trim().charAt(0)||"?")}</div><div>${esc(nm)}${role?`<div style="font-size:11px;color:var(--muted);font-weight:400">${esc(role)}</div>`:""}</div></div></td>
+      <td>${cell(b.active,"active")}</td><td>${cell(b.hold,"hold")}</td><td>${cell(b.done,"done")}</td><td class="total-cell">${tot}</td></tr>`;
+  };
+  let rows=ids.map(id=>rowFor(id,false)).join("");
+  const u=buckets[""]; if(u.active.length+u.hold.length+u.done.length>0) rows+=rowFor("",true);
+  document.getElementById("matrixBox").innerHTML=`<table class="matrix"><thead><tr>
+    <th class="c-name">พนักงาน</th><th class="c-active">🔧 กำลังทำ</th><th class="c-hold">⏸ HOLD</th><th class="c-done">✅ เสร็จแล้ว</th><th class="c-total">รวม</th>
+    </tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+/* ============ survey calendar (by survey date) ============ */
+function renderSurveyCal(){
+  const c=payCycle(data.selMonth);
+  document.getElementById("surveyTitle").textContent=`ปฏิทินสำรวจ — รอบ ${cycleLabel(data.selMonth)} (${thaiShort(c.start)} – ${thaiShort(c.end)})`;
+  /* legend has two parts: (1) status = สีของการ์ด, (2) ผู้สำรวจ = สีของจุด */
+  const statusLegend=`<div class="sv-legend-status">
+    <span class="sv-lg sv-done">✅ สำรวจแล้ว</span>
+    <span class="sv-lg sv-pending">⏳ รอสำรวจ</span>
+    <span class="sv-lg sv-missed">❌ ไม่ได้ไปสำรวจ</span></div>`;
+  const peopleLegend=`<div class="cal-legend sv-legend-people"><span class="sv-legend-ppl-label">ผู้สำรวจ:</span>${data.freelancers.map((f,i)=>`<span class="lg"><span class="sw" style="background:${PAL[i%PAL.length]};border-radius:50%"></span>${esc(f.name)}</span>`).join("")}</div>`;
+  document.getElementById("surveyLegend").innerHTML=statusLegend+peopleLegend;
+  const dayFn=ds=>{
+    const hits=data.jobs.map((j,idx)=>({j,idx})).filter(x=>x.j.surveyDate===ds && x.j.survey!=="none");
+    const shown=hits.slice(0,4).map(({j,idx})=>{
+      const st=SVSTAT[j.survey]||SVSTAT.pending;
+      const team=surveyTeam(j);
+      const ppl=team.length
+        ? team.map(id=>`<span class="sv-person"><span class="sv-dot" style="background:${colorOf(id)}"></span>${esc(nameOf(id))}</span>`).join("")
+        : `<span class="sv-person"><span class="sv-dot" style="background:#94a3b8"></span>ยังไม่มอบหมาย</span>`;
+      const names=team.length?team.map(nameOf).join(", "):"ยังไม่มอบหมาย";
+      const title=esc(`${st.label} · ${names} — ${j.project||j.duty||"สำรวจ"}${j.customer?(" · "+j.customer):""} · คลิกเพื่อแก้ไข`);
+      return `<div class="sv-entry ${st.cls}" data-jidx="${idx}" title="${title}">
+        <div class="sv-status">${st.icon} ${st.label}${team.length>1?` · ${team.length} คน`:""}</div>
+        <div class="sv-people">${ppl}</div>
+        <div class="sv-proj">${esc(j.project||j.customer||j.duty||"สำรวจ")}</div>
+      </div>`;
+    }).join("");
+    const more=hits.length>4?`<div class="cal-more">+${hits.length-4}</div>`:``;
+    return shown+more;
+  };
+  document.getElementById("surveyBody").innerHTML=calGrid(c.start,c.end,dayFn);
+  const need=data.jobs.filter(j=>j.survey==="pending" && !j.surveyDate && jobInScope(j));
+  document.getElementById("surveyUnsched").innerHTML=need.length?`<div class="cal-unsched"><h4>⏳ อาคารที่รอนัดวันสำรวจ (${need.length}) — คลิกวันในปฏิทินเพื่อนัด หรือใส่ “วันที่สำรวจ” ในหน้าบันทึกงาน</h4>${need.map(j=>{const tm=surveyTeam(j);return `<div class="u-item">• ${esc(j.customer||"(ไม่ระบุลูกค้า)")} — ${esc(j.project||"(ไม่มีชื่อโครงการ)")} ${tm.length?("· 👤 "+esc(tm.map(nameOf).join(", "))):"· ⚠ ยังไม่มอบหมาย"}</div>`;}).join("")}</div>`:"";
+}
+
+/* ============ events ============ */
+document.getElementById("roster").addEventListener("input",e=>{const t=e.target,fid=t.dataset.fid;if(!fid)return;const f=data.freelancers.find(x=>x.id===fid);if(f){f[t.dataset.ff]=t.value;save();}});
+document.getElementById("roster").addEventListener("click",e=>{const b=e.target.closest("[data-delf]");if(!b)return;const fid=b.dataset.delf;const c=data.jobs.filter(j=>j.who===fid).length;if(c>0&&!confirm(`${nameOf(fid)} มีงานอยู่ ${c} งาน — ลบคนนี้จะทำให้งานเหล่านั้นไม่มีผู้รับผิดชอบ ต้องการลบไหม?`))return;data.freelancers=data.freelancers.filter(x=>x.id!==fid);data.jobs.forEach(j=>{if(Array.isArray(j.surveyors))j.surveyors=j.surveyors.filter(x=>x!==fid);});renderRoster();renderJobs();save();toast("ลบพนักงานแล้ว");});
+document.getElementById("addFreelancer").addEventListener("click",()=>{data.freelancers.push({id:"f"+(nextId++),name:"พนักงานใหม่",role:""});renderRoster();renderJobs();save();});
+
+document.getElementById("jobs").addEventListener("input",e=>{const t=e.target,idx=+t.dataset.idx,jf=t.dataset.jf;if(isNaN(idx)||!jf)return;
+  if(t.classList.contains("date-text")){
+    const masked=maskDate(t.value); if(t.value!==masked) t.value=masked;
+    data.jobs[idx][jf]=parseDisplay(masked);
+    const nat=document.querySelector(`.date-native[data-native="${idx}:${jf}"]`); if(nat) nat.value=data.jobs[idx][jf];
+    if(jf==="start") updateEndMin(idx);
+    enforceOrder(idx); autoDays(idx); save(); return;
+  }
+  data.jobs[idx][jf]=t.value; save();
+});
+document.getElementById("jobs").addEventListener("change",e=>{const t=e.target;
+  if(t.classList.contains("date-native")){const[idx,jf]=t.dataset.native.split(":");const i=+idx;data.jobs[i][jf]=t.value;const txt=document.querySelector(`.date-text[data-idx="${idx}"][data-jf="${jf}"]`);if(txt)txt.value=toDisplay(t.value);if(jf==="start")updateEndMin(i);enforceOrder(i);autoDays(i);save();return;}
+  if(t.dataset.jf==="status"){const idx=+t.dataset.idx;data.jobs[idx].status=t.value;renderJobs();save();return;}
+  if(t.dataset.jf==="who"){const idx=+t.dataset.idx;data.jobs[idx].who=t.value;t.style.background=colorOf(t.value);save();}});
+document.getElementById("jobs").addEventListener("click",e=>{
+  const pick=e.target.closest("[data-pick]");
+  if(pick){const[idx,jf]=pick.dataset.pick.split(":");const nat=document.querySelector(`.date-native[data-native="${idx}:${jf}"]`);if(nat){try{nat.showPicker();}catch(err){nat.focus();nat.click();}}return;}
+  const sve=e.target.closest("[data-svedit]");
+  if(sve){openSurveyEdit(+sve.dataset.svedit);return;}
+  const tg=e.target.closest("[data-toggle]");
+  if(tg){const idx=+tg.dataset.idx,k=tg.dataset.toggle;
+    if(k==="survey"){const order=["pending","done","missed","none"];const cur=order.indexOf(data.jobs[idx].survey);data.jobs[idx].survey=order[(cur+1)%order.length];}
+    else if(k==="checked"){data.jobs[idx].checked=!data.jobs[idx].checked;}
+    renderJobs();save();return;}
+  const del=e.target.closest("[data-deljob]");
+  if(del){const idx=+del.dataset.deljob;if(confirm("ลบงานนี้?")){data.jobs.splice(idx,1);renderJobs();save();}}
+});
+document.getElementById("addJob").addEventListener("click",()=>{
+  const start=data.allMonths?"":(data.selMonth?data.selMonth+"-01":"");
+  data.jobs.unshift(newJob({start}));
+  renderJobs();save();
+});
+document.getElementById("filterWho").addEventListener("change",e=>{filterWho=e.target.value;renderJobs();});
+document.getElementById("filterStatus").addEventListener("change",e=>{filterStatus=e.target.value;renderJobs();});
+
+/* intake events */
+document.getElementById("intakeView").addEventListener("input",e=>{const t=e.target,idx=+t.dataset.idx,jf=t.dataset.jf;if(isNaN(idx)||!jf)return;data.jobs[idx][jf]=t.value;save();});
+document.getElementById("intakeView").addEventListener("change",e=>{const t=e.target;
+  if(t.classList.contains("assign-sel")){const idx=+t.dataset.idx;data.jobs[idx].who=t.value;renderIntake();save();return;}
+  if(t.classList.contains("proj-rename")){const oc=t.dataset.oldcust||"",op=t.dataset.oldproj||"";const np=t.value.trim();data.jobs.forEach(j=>{if((j.customer||"")===oc&&(j.project||"")===op)j.project=np;});renderIntake();save();return;}
+  if(t.classList.contains("cust-rename")){const oldC=t.dataset.oldcust||"";const nc=t.value.trim();data.jobs.forEach(j=>{if((j.customer||"")===oldC)j.customer=nc;});renderIntake();save();return;}});
+document.getElementById("intakeView").addEventListener("click",e=>{
+  const del=e.target.closest("[data-deljob]");
+  if(del){const idx=+del.dataset.deljob;if(confirm("ลบคนนี้ออกจากงาน?")){data.jobs.splice(idx,1);renderIntake();save();}return;}
+  const apn=e.target.closest("[data-addproj]");   // add a helper to an existing project (same customer+project)
+  if(apn){data.jobs.push(newJob({customer:apn.dataset.addcust||"",project:apn.dataset.addproj||""}));renderIntake();save();return;}
+  const ap=e.target.closest("[data-addcust]");     // add a new project for this customer
+  if(ap){data.jobs.push(newJob({customer:ap.dataset.addcust||""}));renderIntake();save();return;}});
+document.getElementById("addCustomerJob").addEventListener("click",()=>{data.jobs.unshift(newJob());renderIntake();save();toast("เพิ่มงานใหม่ — ใส่ชื่อลูกค้า/โครงการและมอบหมายได้เลย");});
+
+/* team calendar: click an entry -> jump to that job in the work log */
+document.getElementById("calBody").addEventListener("click",e=>{
+  const en=e.target.closest(".cal-entry[data-jidx]"); if(!en)return;
+  const idx=+en.dataset.jidx; setView("log");
+  setTimeout(()=>{const card=document.querySelector(`.job[data-idx="${idx}"]`);if(card){card.scrollIntoView({behavior:"smooth",block:"center"});const pv=card.style.boxShadow;card.style.boxShadow="0 0 0 3px var(--amber)";setTimeout(()=>{card.style.boxShadow=pv;},1600);}},80);
+});
+/* survey calendar: click an entry -> edit (team + status) ; click an empty day -> add a survey appointment */
+document.getElementById("surveyBody").addEventListener("click",e=>{
+  const en=e.target.closest(".sv-entry[data-jidx]");
+  if(en){openSurveyEdit(+en.dataset.jidx);return;}
+  const cell=e.target.closest(".cal-cell[data-day]"); if(cell) openSurveyModal(cell.dataset.day);
+});
+/* survey add / edit modal — supports 2–3 surveyors per job + 3 clear statuses */
+let smDay="", smEditIdx=null, smSel=[], smStat="pending";
+function smRenderWho(){
+  document.getElementById("smWhoList").innerHTML=data.freelancers.length
+    ? data.freelancers.map((f,i)=>{const on=smSel.includes(f.id);
+        return `<label class="sm-who ${on?'on':''}"><input type="checkbox" data-who="${f.id}" ${on?'checked':''}><span class="sm-swatch" style="background:${PAL[i%PAL.length]}"></span>${esc(f.name||"(ไม่มีชื่อ)")}</label>`;}).join("")
+    : `<span style="font-size:13px;color:var(--faint)">ยังไม่มีพนักงาน — เพิ่มในหน้า “บันทึกงาน” ก่อน</span>`;
+}
+function smRenderStatus(){document.querySelectorAll("#smStatus .seg").forEach(b=>b.classList.toggle("on",b.dataset.sv===smStat));}
+function openSurveyModal(day){
+  smEditIdx=null; smDay=day; smSel=[]; smStat="pending";
+  document.getElementById("smTitle").textContent="🔍 เพิ่มนัดสำรวจอาคาร";
+  document.getElementById("smDate").textContent="วันที่ "+thaiShort(day);
+  document.getElementById("smCust").value=""; document.getElementById("smProj").value="";
+  document.getElementById("smDelete").style.display="none";
+  document.getElementById("smSave").textContent="➕ เพิ่มนัดสำรวจ";
+  smRenderWho(); smRenderStatus();
+  document.getElementById("surveyModal").classList.add("show");
+  setTimeout(()=>document.getElementById("smProj").focus(),30);
+}
+function openSurveyEdit(idx){
+  const j=data.jobs[idx]; if(!j)return;
+  smEditIdx=idx; smDay=j.surveyDate||""; smSel=surveyTeam(j).slice(); smStat=(j.survey&&j.survey!=="none")?j.survey:"pending";
+  document.getElementById("smTitle").textContent="✏️ แก้ไขนัดสำรวจ";
+  document.getElementById("smDate").textContent=smDay?("วันที่ "+thaiShort(smDay)):"ยังไม่ระบุวันที่สำรวจ";
+  document.getElementById("smCust").value=j.customer||""; document.getElementById("smProj").value=j.project||"";
+  document.getElementById("smDelete").style.display="";
+  document.getElementById("smSave").textContent="💾 บันทึกการแก้ไข";
+  smRenderWho(); smRenderStatus();
+  document.getElementById("surveyModal").classList.add("show");
+  setTimeout(()=>document.getElementById("smProj").focus(),30);
+}
+function closeSurveyModal(){document.getElementById("surveyModal").classList.remove("show");}
+document.getElementById("smCancel").addEventListener("click",closeSurveyModal);
+document.getElementById("surveyModal").addEventListener("click",e=>{if(e.target.id==="surveyModal")closeSurveyModal();});
+document.getElementById("smWhoList").addEventListener("change",e=>{const cb=e.target.closest("[data-who]");if(!cb)return;const id=cb.dataset.who;
+  if(cb.checked){if(!smSel.includes(id))smSel.push(id);}else{smSel=smSel.filter(x=>x!==id);}
+  cb.closest(".sm-who").classList.toggle("on",cb.checked);});
+document.getElementById("smStatus").addEventListener("click",e=>{const b=e.target.closest(".seg");if(!b)return;smStat=b.dataset.sv;smRenderStatus();});
+document.getElementById("smDelete").addEventListener("click",()=>{
+  if(smEditIdx==null)return;
+  if(confirm("ลบนัดสำรวจนี้ออกจากระบบ?")){data.jobs.splice(smEditIdx,1);closeSurveyModal();renderSurveyCal();renderJobs();save();toast("ลบนัดสำรวจแล้ว");}
+});
+document.getElementById("smSave").addEventListener("click",()=>{
+  const cust=document.getElementById("smCust").value.trim();
+  const proj=document.getElementById("smProj").value.trim();
+  const team=smSel.slice();
+  if(smEditIdx!=null){
+    const j=data.jobs[smEditIdx];
+    j.customer=cust; j.project=proj; j.surveyors=team; j.survey=smStat;
+    if(!j.who && team.length) j.who=team[0];   /* fill owner only if empty — don't overwrite an existing assignee */
+    closeSurveyModal(); renderSurveyCal(); renderJobs(); save(); toast("บันทึกการแก้ไขแล้ว ✓");
+  }else{
+    data.jobs.push(newJob({customer:cust,project:proj,who:team[0]||"",surveyors:team,survey:smStat,surveyDate:smDay,start:smDay,end:smDay,days:1}));
+    closeSurveyModal(); renderSurveyCal(); renderJobs(); save(); toast("เพิ่มนัดสำรวจแล้ว ✓ (ขึ้นในบันทึกงานด้วย)");
+  }
+});
+
+document.getElementById("company").addEventListener("input",e=>{data.company=e.target.value;save();});
+document.getElementById("activeOnly").addEventListener("change",e=>{data.activeOnly=e.target.checked;setScopeTxt();renderDash();save();});
+document.getElementById("selMonth").addEventListener("change",e=>{data.selMonth=e.target.value||curMonth();refreshAll();save();});
+document.getElementById("allMonths").addEventListener("change",e=>{data.allMonths=e.target.checked;refreshAll();save();});
+
+function setScopeTxt(){document.getElementById("scopeTxt").textContent="กำลังแสดง: "+(data.activeOnly?"เฉพาะงานที่กำลังทำ (ไม่รวมเสร็จ/HOLD)":"ทุกงาน (รวมเสร็จแล้ว/HOLD)");}
+function setMbScope(){const c=payCycle(data.selMonth);document.getElementById("mbScope").textContent=data.allMonths?"ขอบเขต: ทุกช่วงเวลา":`ขอบเขต: รอบ ${cycleLabel(data.selMonth)} (${thaiShort(c.start)} – ${thaiShort(c.end)})`;}
+
+/* tabs */
+function setView(v){
+  document.body.classList.remove("view-cal","view-dash","view-pay","view-intake","view-matrix","view-survey");
+  if(v!=="log")document.body.classList.add("view-"+v);
+  [["tabLog","log"],["tabIntake","intake"],["tabMatrix","matrix"],["tabCal","cal"],["tabSurvey","survey"],["tabDash","dash"],["tabPay","pay"]].forEach(([id,k])=>document.getElementById(id).classList.toggle("active",v===k));
+  if(v==="log"){renderRoster();renderJobs();}
+  else if(v==="cal"){renderCal();}
+  else if(v==="dash"){renderDash();}
+  else if(v==="pay"){renderPay();}
+  else if(v==="intake"){renderIntake();}
+  else if(v==="matrix"){renderMatrix();}
+  else if(v==="survey"){renderSurveyCal();}
+}
+document.getElementById("tabLog").addEventListener("click",()=>setView("log"));
+document.getElementById("tabIntake").addEventListener("click",()=>setView("intake"));
+document.getElementById("tabMatrix").addEventListener("click",()=>setView("matrix"));
+document.getElementById("tabCal").addEventListener("click",()=>setView("cal"));
+document.getElementById("tabSurvey").addEventListener("click",()=>setView("survey"));
+document.getElementById("tabDash").addEventListener("click",()=>setView("dash"));
+document.getElementById("tabPay").addEventListener("click",()=>setView("pay"));
+
+function refreshAll(){setMbScope();renderRoster();renderJobs();renderIntake();renderMatrix();renderCal();renderSurveyCal();renderDash();renderPay();}
+
+/* toolbar */
+document.getElementById("saveBtn").addEventListener("click",async()=>{
+  if(!ONLINE){ saveLocal(); toast("บันทึกในเบราว์เซอร์นี้ (ยังไม่ได้ตั้งค่า Supabase)"); return; }
+  if(!session){ showGate(true); return; }
+  let force=false;
+  if(externalNewer){ if(!confirm("⚠️ มีคนอื่นเพิ่งบันทึกหลังจากคุณโหลด\nถ้าเซฟทับ งานของเขาจะหาย\n\nแนะนำ: กดยกเลิก แล้วกด 🔄 โหลดล่าสุด ก่อน\n\nยืนยันเซฟทับ?")) return; force=true; }
+  const ok=await cloudSave(force); if(ok) toast("บันทึกขึ้นฐานข้อมูลแล้ว ✓ ทุกคนเห็นตรงกัน");
+});
+document.getElementById("reloadFileBtn").addEventListener("click",()=>{ if(!ONLINE||!session) return; if(JSON.stringify(data)!==lastSentJSON){ if(!confirm("โหลดข้อมูลล่าสุดจากฐานข้อมูล?\n(การแก้ที่ยังไม่ได้บันทึกจะถูกแทนที่)")) return; } cloudLoad(false); });
+document.getElementById("cbReload").addEventListener("click",()=>cloudLoad(false));
+document.getElementById("cbOverwrite").addEventListener("click",async()=>{ const ok=await cloudSave(true); if(ok) toast("เซฟทับด้วยข้อมูลของคุณแล้ว ✓"); });
+document.getElementById("downloadBtn").addEventListener("click",()=>{download(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),safeName()+".json");toast("ดาวน์โหลดไฟล์แล้ว");});
+document.getElementById("loadBtn").addEventListener("click",()=>document.getElementById("fileInput").click());
+document.getElementById("fileInput").addEventListener("change",e=>{const file=e.target.files[0];if(!file)return;const r=new FileReader();
+  r.onload=()=>{try{const j=JSON.parse(r.result);if(!j.freelancers||!j.jobs)throw new Error("รูปแบบไฟล์ไม่ถูกต้อง");data=migrate(j);nextId=seedNextId();syncControls();refreshAll();if(ONLINE&&session){cloudSave(true);}toast("นำเข้าไฟล์สำเร็จ"+((ONLINE&&session)?" • อัปโหลดขึ้นฐานข้อมูลแล้ว":""));}catch(err){alert("นำเข้าไฟล์ไม่สำเร็จ: "+err.message);}};
+  r.readAsText(file);e.target.value="";});
+document.getElementById("csvBtn").addEventListener("click",exportCSV);
+document.getElementById("printBtn").addEventListener("click",()=>window.print());
+document.getElementById("resetBtn").addEventListener("click",()=>{if(confirm("โหลดข้อมูลตัวอย่างใหม่? ข้อมูลปัจจุบันจะถูกแทนที่ทั้งหมด")){data=migrate(sampleData());nextId=seedNextId();syncControls();refreshAll();toast("โหลดข้อมูลตัวอย่างแล้ว");}});
+
+function exportCSV(){
+  const sMap={done:"สำรวจแล้ว",pending:"รอสำรวจ",missed:"ไม่ได้ไปสำรวจ",none:"ไม่ต้องสำรวจ"};
+  const head=["ลูกค้า","พนักงาน","โครงการ","หน้าที่","วันที่เริ่ม (วว/ดด/ปปปป)","วันที่สิ้นสุด (วว/ดด/ปปปป)","จำนวนวัน","จำนวนอาคาร","การสำรวจ","ทีมสำรวจ","วันที่สำรวจ","ค่าจ้าง(บาท)","สถานะ"];
+  const rows=[head];
+  const stMap={active:"กำลังทำ",done:"เสร็จแล้ว",hold:"HOLD หยุดชะงัก"};
+  data.jobs.forEach(j=>rows.push([j.customer||"",nameOf(j.who),j.project,j.duty,toDisplay(j.start),toDisplay(j.end),j.days,j.buildings,sMap[j.survey]||j.survey,surveyTeam(j).map(nameOf).join(", "),toDisplay(j.surveyDate),j.pay,stMap[j.status]||j.status]));
+  rows.push([]);rows.push([`สรุปรายคน (${data.allMonths?"ทุกเดือน":monthLabel(data.selMonth)})`,"","จำนวนงาน","","จำนวนวัน","จำนวนอาคาร","","ค่าจ้างรวม","ดัชนีภาระงาน"]);
+  computeStats().forEach(p=>rows.push([p.name,p.role,p.jobs,"",p.days,p.buildings,"",p.pay,p.index+"%"]));
+  const csv="﻿"+rows.map(r=>r.map(c=>`"${String(c??"").replace(/"/g,'""')}"`).join(",")).join("\r\n");
+  download(new Blob([csv],{type:"text/csv;charset=utf-8"}),safeName()+".csv");toast("ส่งออก CSV แล้ว");
+}
+function safeName(){return (data.company||"freelancer-workload").replace(/[\\/:*?"<>|]+/g,"_").slice(0,50);}
+function download(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
+let toastT;function toast(m){const el=document.getElementById("toast");el.textContent=m;el.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("show"),2400);}
+
+function syncControls(){
+  document.getElementById("company").value=data.company||"";
+  document.getElementById("selMonth").value=data.selMonth||curMonth();
+  document.getElementById("allMonths").checked=!!data.allMonths;
+  document.getElementById("activeOnly").checked=!!data.activeOnly;
+  setScopeTxt();setMbScope();
+}
+
+/* ================= [ยกเลิกโหมดไฟล์ .json] เก็บข้อมูลบน Supabase (ฐานข้อมูลกลาง) ================= */
+var FS_OK=false;
+var fileHandle=null, lastKnownModified=0, externalNewer=false, writing=false, fileSaveT=null, pollT=null;
+/* ===== ตั้งค่า Supabase — แก้ 2 บรรทัดนี้ตามคู่มือ (Settings → API) ===== */
+const SUPABASE_URL      = "https://oyysvrpbavesnozfnjdp.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_1ET7hn0ThnwqGWPXKwKJIA_FhuhQJj4";
+const CONFIGURED = /^https:\/\/.+\.supabase\.co/.test(SUPABASE_URL) && /^(ey|sb_publishable_)/.test(SUPABASE_ANON_KEY);
+const sb = (CONFIGURED && window.supabase && window.supabase.createClient) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {auth:{persistSession:true,autoRefreshToken:true}}) : null;
+const ONLINE = !!sb;
+/* เปิดสาธารณะ: true = ใครมีลิงก์เข้าได้เลย (ไม่ต้องล็อกอิน) / false = ต้องล็อกอินด้วยอีเมล */
+const PUBLIC_MODE = true;
+let session=null;
+var DOC_ID=1, lastUpdatedAt=null, cloudBusy=false, cloudAgain=false, cloudT=null, rtChannel=null, lastSentJSON="";
+function nowHM(){const n=new Date();return String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0");}
+function fileTimeStr(ms){ if(!ms) return "-"; const d=new Date(ms); const n=new Date(); const hm=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); const today=d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth()&&d.getDate()===n.getDate(); return (today?"วันนี้ ":String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+" ")+hm+" น."; }
+function setFileState(kind,msg){const el=document.getElementById("fileState");if(!el)return;el.className="filebar no-print "+(kind||"");el.querySelector(".ftxt").textContent=msg||"";}
+function showConflict(){const b=document.getElementById("conflictBanner");if(b)b.style.display="flex";}
+function hideConflict(){const b=document.getElementById("conflictBanner");if(b)b.style.display="none";}
+
+/* จำ handle ของไฟล์ด้วย IndexedDB — เปิดใหม่ไม่ต้องเลือกไฟล์ซ้ำ */
+function idb(mode,fn){return new Promise((res,rej)=>{try{const o=indexedDB.open("chor_fs",1);o.onupgradeneeded=()=>o.result.createObjectStore("h");o.onsuccess=()=>{try{const tx=o.result.transaction("h",mode);const rq=fn(tx.objectStore("h"));tx.oncomplete=()=>res(rq&&rq.result);tx.onerror=()=>rej(tx.error);}catch(e){rej(e);}};o.onerror=()=>rej(o.error);}catch(e){rej(e);}});}
+function idbSetHandle(h){return idb("readwrite",st=>st.put(h,"handle")).catch(()=>{});}
+function idbGetHandle(){return idb("readonly",st=>st.get("handle")).catch(()=>null);}
+
+async function ensurePerm(h){try{const opt={mode:"readwrite"};if((await h.queryPermission(opt))==="granted")return true;if((await h.requestPermission(opt))==="granted")return true;}catch(e){}return false;}
+
+function afterLinked(){
+  var lb=document.getElementById("linkFileBtn"); if(lb) lb.innerHTML='🔗 <span>เปลี่ยนไฟล์</span>';
+  var rb=document.getElementById("reloadFileBtn"); if(rb) rb.style.display="";
+  var gb=document.getElementById("grantBtn"); if(gb) gb.style.display="none";
+  startPolling();
+}
+
+async function linkFile(){
+  if(!FS_OK){alert("เบราว์เซอร์นี้เชื่อมไฟล์อัตโนมัติไม่ได้ ให้ใช้ Chrome หรือ Edge บนคอมพิวเตอร์ (หรือใช้ปุ่ม ⬇️ ดาวน์โหลด / 📂 เปิดไฟล์ แทน)");return;}
+  var openExisting=confirm("เชื่อมไฟล์ .json สำหรับใช้ร่วมกัน\n\nกด “ตกลง” = เปิดไฟล์ที่มีอยู่แล้ว (ที่วางไว้ในโฟลเดอร์ Drive)\nกด “ยกเลิก” = สร้างไฟล์ใหม่");
+  try{
+    if(openExisting){
+      const arr=await window.showOpenFilePicker({types:[{description:"JSON",accept:{"application/json":[".json"]}}]});
+      fileHandle=arr[0]; if(!(await ensurePerm(fileHandle))){setFileState("err","ไม่ได้รับอนุญาตเข้าถึงไฟล์");return;}
+      await idbSetHandle(fileHandle); await reloadFromFile(true,true);
+    }else{
+      fileHandle=await window.showSaveFilePicker({suggestedName:safeName()+".json",types:[{description:"JSON",accept:{"application/json":[".json"]}}]});
+      if(!(await ensurePerm(fileHandle))){setFileState("err","ไม่ได้รับอนุญาตเข้าถึงไฟล์");return;}
+      await idbSetHandle(fileHandle); await writeFile(true);
+    }
+    afterLinked();
+    toast("เชื่อมไฟล์แล้ว ✓ ตั้งแต่นี้จะบันทึกลงไฟล์อัตโนมัติ");
+  }catch(err){ if(err&&err.name==="AbortError")return; setFileState("err","เชื่อมไฟล์ไม่สำเร็จ: "+((err&&err.message)||"")); }
+}
+
+async function reloadFromFile(silent,linking){
+  if(!fileHandle)return;
+  try{
+    const f=await fileHandle.getFile(); const text=await f.text();
+    if(text && text.trim()){ const j=JSON.parse(text); if(j.freelancers&&j.jobs){ data=migrate(j); nextId=seedNextId(); } }
+    else if(linking){ await writeFile(true); }
+    lastKnownModified=f.lastModified; externalNewer=false; hideConflict();
+    syncControls(); refreshAll(); saveLocal();
+    setFileState("ok","🔗 "+fileHandle.name+" · 💾 บันทึกล่าสุด "+fileTimeStr(lastKnownModified)+" · (โหลดเมื่อ "+nowHM()+" น.)");
+    if(!silent) toast("โหลดข้อมูลล่าสุดจากไฟล์แล้ว ✓ (บันทึกล่าสุด "+fileTimeStr(lastKnownModified)+")");
+  }catch(err){ setFileState("err","อ่านไฟล์ไม่สำเร็จ: "+((err&&err.message)||"")); }
+}
+
+async function writeFile(force){
+  if(!fileHandle)return false;
+  try{
+    const f=await fileHandle.getFile();
+    if(!force && lastKnownModified && f.lastModified>lastKnownModified+80){ externalNewer=true; showConflict(); setFileState("warn","⚠️ มีเวอร์ชันใหม่จากคนอื่น — กดโหลดล่าสุด หรือเซฟทับ"); return false; }
+    writing=true;
+    const w=await fileHandle.createWritable(); await w.write(JSON.stringify(data,null,2)); await w.close();
+    const f2=await fileHandle.getFile(); lastKnownModified=f2.lastModified; externalNewer=false; writing=false; hideConflict();
+    setFileState("ok","🔗 "+fileHandle.name+" · 💾 บันทึกล่าสุด "+fileTimeStr(lastKnownModified));
+    return true;
+  }catch(err){ writing=false; setFileState("err","บันทึกไฟล์ไม่สำเร็จ: "+((err&&err.message)||"")); return false; }
+}
+
+function scheduleFileSave(){ if(!fileHandle)return; clearTimeout(fileSaveT); fileSaveT=setTimeout(()=>{ if(!externalNewer) writeFile(false); },1500); }
+function startPolling(){ if(pollT)return; pollT=setInterval(checkExternal,8000); }
+async function checkExternal(){ if(!fileHandle||writing)return; try{ const f=await fileHandle.getFile(); if(lastKnownModified && f.lastModified>lastKnownModified+80){ externalNewer=true; showConflict(); setFileState("warn","🔔 มีเวอร์ชันใหม่จากคนอื่น — กดโหลดล่าสุด"); } }catch(e){} }
+
+async function boot(){
+  if(!FS_OK){ setFileState("off","โหมดเชื่อมไฟล์อัตโนมัติใช้ไม่ได้ในเบราว์เซอร์นี้ — ใช้ปุ่ม ⬇️ ดาวน์โหลด / 📂 เปิดไฟล์ (แนะนำ Chrome/Edge บนคอม)"); var lb=document.getElementById("linkFileBtn"); if(lb) lb.style.display="none"; return; }
+  var h=await idbGetHandle();
+  if(h){
+    fileHandle=h;
+    var perm="prompt"; try{ perm=await h.queryPermission({mode:"readwrite"}); }catch(e){}
+    if(perm==="granted"){ afterLinked(); await reloadFromFile(true); }
+    else{ setFileState("warn","เชื่อมไฟล์ "+h.name+" ไว้ — กด “🔓 อนุญาตเข้าถึงไฟล์” เพื่อใช้ต่อ"); var gb=document.getElementById("grantBtn"); if(gb) gb.style.display=""; var rb=document.getElementById("reloadFileBtn"); if(rb) rb.style.display=""; }
+  } else {
+    setFileState("off","ยังไม่ได้เชื่อมไฟล์ .json — กด “🔗 เชื่อมไฟล์” เพื่อใช้ข้อมูลร่วมกันผ่านโฟลเดอร์ Drive");
+  }
+}
+
+/* ================= Supabase: โหลด/บันทึก/เรียลไทม์/ล็อกอิน ================= */
+function updatedLabel(){ return lastUpdatedAt ? fileTimeStr(new Date(lastUpdatedAt).getTime()) : "-"; }
+function scheduleCloud(){ if(!ONLINE||!session) return; clearTimeout(cloudT); cloudT=setTimeout(()=>cloudSave(false),1400); }
+
+async function cloudLoad(silent){
+  if(!ONLINE||!session) return;
+  setFileState("saving","กำลังโหลดจากฐานข้อมูล…");
+  try{
+    const {data:row,error}=await sb.from("workload_doc").select("data,updated_at").eq("id",DOC_ID).maybeSingle();
+    if(error) throw error;
+    if(row&&row.data){ data=migrate(typeof row.data==="string"?JSON.parse(row.data):row.data); nextId=seedNextId(); lastUpdatedAt=row.updated_at; }
+    else { lastUpdatedAt=null; }
+    lastSentJSON=JSON.stringify(data); externalNewer=false; hideConflict();
+    syncControls(); refreshAll(); saveLocal();
+    setFileState("ok","☁️ ฐานข้อมูลกลาง · 💾 บันทึกล่าสุด "+updatedLabel());
+    if(!silent) toast("โหลดข้อมูลล่าสุดแล้ว ✓ (บันทึกล่าสุด "+updatedLabel()+")");
+  }catch(err){ setFileState("err","โหลดไม่สำเร็จ: "+((err&&err.message)||"")); }
+}
+
+async function cloudSave(force){
+  if(!ONLINE||!session) return false;
+  const cur=JSON.stringify(data);
+  if(!force && cur===lastSentJSON) return true;
+  if(cloudBusy){ cloudAgain=true; return false; }
+  cloudBusy=true; setFileState("saving","กำลังบันทึกขึ้นฐานข้อมูล…");
+  try{
+    if(!force && lastUpdatedAt){
+      const {data:row}=await sb.from("workload_doc").select("updated_at").eq("id",DOC_ID).maybeSingle();
+      if(row&&row.updated_at&&new Date(row.updated_at).getTime()>new Date(lastUpdatedAt).getTime()+50){
+        cloudBusy=false; externalNewer=true; showConflict();
+        setFileState("warn","⚠️ มีคนอื่นเพิ่งบันทึก — กดโหลดล่าสุด หรือเซฟทับ"); return false;
+      }
+    }
+    const nowIso=new Date().toISOString();
+    const {error}=await sb.from("workload_doc").upsert({id:DOC_ID,data:data,updated_at:nowIso});
+    if(error) throw error;
+    lastUpdatedAt=nowIso; lastSentJSON=cur; externalNewer=false; cloudBusy=false; hideConflict();
+    setFileState("ok","☁️ ฐานข้อมูลกลาง · 💾 บันทึกล่าสุด "+updatedLabel());
+    if(cloudAgain){ cloudAgain=false; scheduleCloud(); }
+    return true;
+  }catch(err){ cloudBusy=false; setFileState("err","บันทึกไม่สำเร็จ: "+((err&&err.message)||"")+" • จะลองใหม่"); clearTimeout(cloudT); cloudT=setTimeout(()=>cloudSave(false),4000); return false; }
+}
+
+function subscribeRealtime(){
+  if(!ONLINE||rtChannel) return;
+  try{
+    rtChannel=sb.channel("workload_rt").on("postgres_changes",{event:"*",schema:"public",table:"workload_doc"},payload=>{
+      const nu=payload&&payload.new&&payload.new.updated_at;
+      if(nu&&lastUpdatedAt&&new Date(nu).getTime()<=new Date(lastUpdatedAt).getTime()+50) return;
+      onRemote();
+    }).subscribe();
+  }catch(e){}
+}
+function onRemote(){
+  const ae=document.activeElement;
+  const editing=ae&&["INPUT","TEXTAREA","SELECT"].indexOf(ae.tagName)>=0;
+  const dirty=JSON.stringify(data)!==lastSentJSON;
+  if(editing||dirty||cloudBusy){ externalNewer=true; showConflict(); setFileState("warn","🔔 มีคนอื่นเพิ่งบันทึก — กดโหลดล่าสุด"); }
+  else cloudLoad(true);
+}
+
+/* ---------- ล็อกอินด้วยอีเมล OTP ---------- */
+function showGate(s){const g=document.getElementById("authGate");if(g)g.style.display=s?"flex":"none";}
+function gateMsg(m,k){const el=document.getElementById("gateMsg");if(el){el.textContent=m||"";el.className="gate-msg "+(k||"");}}
+async function initAuth(){ try{const{data:{session:s}}=await sb.auth.getSession();session=s;}catch(e){session=null;} try{sb.auth.onAuthStateChange((_e,s2)=>{session=s2;});}catch(e){} return session; }
+async function afterLogin(){ showGate(false); var lo=document.getElementById("logoutBtn"); if(lo) lo.style.display=""; await cloudLoad(true); subscribeRealtime(); }
+async function doSendOtp(){
+  const email=(document.getElementById("gateEmail").value||"").trim();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){gateMsg("กรุณากรอกอีเมลให้ถูกต้อง","err");return;}
+  gateMsg("กำลังส่งรหัส…","");
+  try{ const {error}=await sb.auth.signInWithOtp({email:email,options:{shouldCreateUser:false}}); if(error)throw error;
+    window.__otp=email; document.getElementById("gateStep1").style.display="none"; document.getElementById("gateStep2").style.display=""; document.getElementById("gateEmailShow").textContent=email; document.getElementById("gateCode").focus(); gateMsg("ส่งรหัส 6 หลักไปที่อีเมลแล้ว — เช็คกล่องจดหมาย/สแปม","ok");
+  }catch(err){ const m=(err&&err.message)||""; gateMsg(/not allowed|Signups|signup|disabled|exist|found/i.test(m)?"อีเมลนี้ยังไม่ได้รับเชิญเข้าระบบ — แจ้งผู้ดูแลให้เพิ่มอีเมลของคุณก่อน":("ส่งรหัสไม่สำเร็จ: "+m),"err"); }
+}
+async function doVerifyOtp(){
+  const email=window.__otp||(document.getElementById("gateEmail").value||"").trim();
+  const token=(document.getElementById("gateCode").value||"").replace(/\D/g,"");
+  if(token.length<6){gateMsg("กรอกรหัส 6 หลักให้ครบ","err");return;}
+  gateMsg("กำลังตรวจสอบ…","");
+  try{ const {data:d,error}=await sb.auth.verifyOtp({email:email,token:token,type:"email"}); if(error)throw error; session=d.session||d; gateMsg("",""); await afterLogin(); }
+  catch(err){ gateMsg("รหัสไม่ถูกต้องหรือหมดอายุ — ลองใหม่","err"); }
+}
+async function doLogout(){ try{await sb.auth.signOut();}catch(e){} session=null; if(rtChannel){try{sb.removeChannel(rtChannel);}catch(e){}rtChannel=null;} var lo=document.getElementById("logoutBtn"); if(lo) lo.style.display="none"; document.getElementById("gateStep2").style.display="none"; document.getElementById("gateStep1").style.display=""; showGate(true); gateMsg("ออกจากระบบแล้ว",""); }
+
+if(document.getElementById("gateSendBtn")){
+  document.getElementById("gateSendBtn").addEventListener("click",doSendOtp);
+  document.getElementById("gateVerifyBtn").addEventListener("click",doVerifyOtp);
+  document.getElementById("gateBackBtn").addEventListener("click",()=>{document.getElementById("gateStep2").style.display="none";document.getElementById("gateStep1").style.display="";gateMsg("","");});
+  document.getElementById("gateEmail").addEventListener("keydown",e=>{if(e.key==="Enter")doSendOtp();});
+  document.getElementById("gateCode").addEventListener("keydown",e=>{if(e.key==="Enter")doVerifyOtp();});
+  document.getElementById("logoutBtn").addEventListener("click",()=>{if(confirm("ออกจากระบบ?"))doLogout();});
+}
+
+async function boot(){
+  if(!ONLINE){
+    if(CONFIGURED&&!sb) setFileState("err","โหลดไลบรารี Supabase ไม่ได้ • ตรวจสอบอินเทอร์เน็ตแล้วรีเฟรช (ตอนนี้เก็บในเบราว์เซอร์นี้)");
+    else setFileState("off","ยังไม่ได้ตั้งค่า Supabase • ใส่ค่า SUPABASE_URL / ANON_KEY ตามคู่มือ (ตอนนี้เก็บในเบราว์เซอร์นี้)");
+    return;
+  }
+  setFileState("saving","กำลังเชื่อม Supabase…");
+  if(PUBLIC_MODE){
+    session={public:true};      // เปิดสาธารณะ: ใครมีลิงก์เข้าได้เลย ไม่ต้องล็อกอิน
+    showGate(false);
+    await cloudLoad(true);
+    subscribeRealtime();
+    return;
+  }
+  await initAuth();
+  if(session){ await afterLogin(); }
+  else { showGate(true); setFileState("off","กรุณาเข้าสู่ระบบเพื่อดูข้อมูลของทีม"); }
+}
+
+/* init */
+syncControls();
+renderRoster();renderJobs();
+boot();
+</script>
+</body>
+</html>
