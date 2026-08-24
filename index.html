@@ -61,9 +61,9 @@
   .tab{font-family:'Prompt',sans-serif;font-size:14.5px;font-weight:500;border:1px solid var(--line-2);background:#fff;color:var(--muted);border-radius:12px;padding:10px 20px;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:8px}
   .tab:hover{border-color:var(--steel);color:var(--steel)}
   .tab.active{background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:0 6px 16px rgba(13,24,48,.22)}
-  #calView,#dashView,#payView,#intakeView,#matrixView,#surveyView{display:none}
-  body.view-cal #calView,body.view-dash #dashView,body.view-pay #payView,body.view-intake #intakeView,body.view-matrix #matrixView,body.view-survey #surveyView{display:block}
-  body.view-cal #logView,body.view-dash #logView,body.view-pay #logView,body.view-intake #logView,body.view-matrix #logView,body.view-survey #logView{display:none}
+  #calView,#dashView,#payView,#matrixView,#surveyView{display:none}
+  body.view-cal #calView,body.view-dash #dashView,body.view-pay #payView,body.view-matrix #matrixView,body.view-survey #surveyView{display:block}
+  body.view-cal #logView,body.view-dash #logView,body.view-pay #logView,body.view-matrix #logView,body.view-survey #logView{display:none}
 
   /* KPIs */
   .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
@@ -133,6 +133,7 @@
   .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 16px}
   .filters select{font-family:inherit;font-size:13.5px;border:1px solid var(--line-2);border-radius:9px;padding:7px 11px;background:#fff;color:var(--text);cursor:pointer}
   .filters .fl-label{font-size:12.5px;color:var(--muted)}
+  .filters #filterProj{max-width:min(340px,58vw)}
 
   .job{border:1px solid var(--line);border-left:5px solid var(--line-2);border-radius:13px;padding:13px 14px;background:#fdfefe;margin-bottom:12px;position:relative}
   .job.done{border-left-color:var(--green);background:#fbfefc} .job.active{border-left-color:var(--steel)}
@@ -224,16 +225,22 @@
   .pay-job .pj-amt{margin-left:auto;font-family:var(--mono);font-weight:700;color:var(--ink);font-size:14px}
   .pay-empty{padding:14px 16px;color:var(--faint);font-size:13px;text-align:center}
   .pay-pending{font-size:12px;color:#b45309;background:var(--amber-b);border-top:1px solid #fde68a;padding:8px 16px}
+  .pay-warn{font-size:12px;color:#b45309;background:#fffbeb;border-top:1px solid #fde68a;padding:8px 16px;font-weight:600}
+  .pay-job .pj-amt.zero{color:#b45309;font-size:11.5px;font-weight:700}
+  .pj-inf{color:var(--faint);font-size:10.5px}
   .pay-note{font-size:12.5px;color:var(--muted);background:#f8fafc;border:1px dashed var(--line-2);border-radius:12px;padding:12px 15px;margin-top:6px;line-height:1.6}
   /* customer field in job card */
+  /* จัดกลุ่มตามโครงการ (หน้าบันทึกงาน) */
+  .jg-head{display:flex;align-items:center;gap:10px;margin:20px 0 9px;padding:10px 13px;background:linear-gradient(100deg,var(--steel-soft),#f8fbff);border:1px solid var(--line);border-left:4px solid var(--steel);border-radius:10px}
+  .jg-head:first-child{margin-top:2px}
+  .jg-head .jg-cust{font-size:11.5px;color:var(--muted);font-weight:600;line-height:1.4}
+  .jg-head .jg-proj{font-family:'Prompt',sans-serif;font-weight:600;font-size:15px;color:var(--ink);line-height:1.3}
+  .jg-head .jg-meta{margin-left:auto;font-size:11.5px;color:var(--muted);font-family:var(--mono);white-space:nowrap}
+  .jg-btn{border:1px solid var(--line-2);background:#fff;color:var(--muted);border-radius:8px;padding:4px 8px;cursor:pointer;font-size:13px;flex:none}
+  .jg-btn:hover{border-color:var(--steel);color:var(--steel);background:var(--steel-soft)}
+  @media(max-width:700px){.jg-head{flex-wrap:wrap} .jg-head .jg-meta{margin-left:0;width:100%}}
   .cust-input{width:100%;font-family:'Sarabun',sans-serif;font-size:13px;font-weight:600;color:var(--steel-d);border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:#f7faff;margin-bottom:7px}
   .cust-input:focus{outline:none;border-color:var(--steel);background:#fff}
-  /* intake (distribute by customer) */
-  .intake-sum{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}
-  .intake-stat{flex:1;min-width:150px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 16px;box-shadow:var(--shadow)}
-  .intake-stat .n{font-family:var(--mono);font-size:24px;font-weight:700;color:var(--ink)}
-  .intake-stat .l{font-size:12.5px;color:var(--muted)}
-  .intake-stat.assigned .n{color:var(--green)} .intake-stat.unassigned .n{color:var(--red)}
   .cust-group{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden}
   .cust-group.has-unassigned{border-color:#fecaca}
   .cust-head{display:flex;align-items:center;gap:10px;padding:11px 14px;background:linear-gradient(100deg,#eef2f8,#f6f9ff);border-bottom:1px solid var(--line)}
@@ -242,9 +249,6 @@
   .cust-head input:focus{outline:none;background:#fff;border-color:var(--line-2)}
   .cust-head .c-count{font-size:12px;color:var(--muted);white-space:nowrap}
   .cust-body{padding:8px 12px 12px}
-  .intake-row{display:grid;grid-template-columns:1.7fr 1.1fr auto auto;gap:9px;align-items:center;padding:8px 6px;border-bottom:1px dashed var(--line)}
-  .intake-row:last-child{border-bottom:none}
-  .intake-row.unassigned{background:#fff7f7;border-radius:8px}
   .ir-proj{display:flex;flex-direction:column;gap:1px;min-width:0}
   .ir-proj input{font-family:inherit;font-size:14px;font-weight:600;color:var(--ink);border:1px solid transparent;border-radius:7px;padding:5px 8px;background:transparent}
   .ir-proj input:focus{outline:none;background:#f8fafc;border-color:var(--line-2)}
@@ -266,7 +270,6 @@
   .proj-head .p-count{font-size:11.5px;color:var(--muted);white-space:nowrap}
   .add-person{margin-top:5px;border:1px dashed var(--line-2);background:transparent;color:var(--muted);border-radius:7px;padding:5px 9px;cursor:pointer;font-size:12px;font-family:'Prompt',sans-serif;width:100%}
   .add-person:hover{border-color:var(--steel);color:var(--steel);background:var(--steel-soft)}
-  @media(max-width:700px){.intake-row{grid-template-columns:1fr auto;gap:6px}}
   /* status matrix */
   .matrix-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
   table.matrix{border-collapse:collapse;width:100%;min-width:720px}
@@ -425,7 +428,6 @@
   </div>
 
   <div class="tabs no-print">
-    <button class="tab" id="tabIntake">📥 กระจายงาน</button>
     <button class="tab active" id="tabLog">📋 บันทึกงาน</button>
     <button class="tab" id="tabMatrix">📊 สรุปทีม</button>
     <button class="tab" id="tabCal">🗓️ ปฏิทินทีม</button>
@@ -448,6 +450,8 @@
           <span class="fl-label">กรอง:</span>
           <select id="filterWho"><option value="">ทุกคน</option></select>
           <select id="filterStatus"><option value="">ทุกสถานะ</option><option value="active">กำลังทำ</option><option value="done">เสร็จแล้ว</option><option value="hold">HOLD (หยุดชะงัก)</option></select>
+          <select id="filterProj"><option value="">📁 ทุกโครงการ</option></select>
+          <label class="chk"><input type="checkbox" id="groupProj"> 📁 จัดกลุ่มตามโครงการ</label>
         </div>
         <div id="jobs"></div>
         <button class="add-job no-print" id="addJob">➕ เพิ่มงานใหม่</button>
@@ -505,17 +509,6 @@
     <div class="pay-banner" id="payBanner"></div>
     <div id="payList"></div>
     <div class="pay-note" id="payNote"></div>
-  </div>
-
-  <!-- ===== INTAKE (distribute by customer) ===== -->
-  <div id="intakeView">
-    <div class="intake-sum" id="intakeSum"></div>
-    <div class="section">
-      <div class="section-head"><h2>📥 กระจายงานตามลูกค้า</h2>
-        <span class="hint">เช็คว่ามอบงานให้ใครแล้วบ้าง · แถบแดง = ยังไม่มอบหมาย</span>
-        <button class="btn btn-ghost no-print" id="addCustomerJob" style="margin-left:auto">➕ เพิ่มงาน/ลูกค้าใหม่</button></div>
-      <div class="section-body"><div id="intakeList"></div></div>
-    </div>
   </div>
 
   <!-- ===== STATUS MATRIX ===== -->
@@ -637,10 +630,11 @@ function sampleData(){return{
   ]
 };}
 
+var dataUpgraded=false;   /* true = migrate() เติมฟิลด์ใหม่ให้ข้อมูลเก่า → ต้องเซฟขึ้นคลาวด์ */
 const STORAGE_KEY="freelancer_workload_v2";
 let data=migrate(load()||sampleData());
 let nextId=seedNextId();
-let filterWho="", filterStatus="";
+let filterWho="", filterStatus="", filterProj="", groupProj=false;
 
 function migrate(d){
   if(!d.freelancers) d.freelancers=[]; if(!d.jobs) d.jobs=[];
@@ -652,6 +646,10 @@ function migrate(d){
     if(j.surveyDate===undefined) j.surveyDate="";
     if(j.who===undefined) j.who="";
     if(j.checked===undefined) j.checked=false;
+    /* วันที่บันทึกงาน — ใช้แทนวันที่ทำงานเมื่อผู้ใช้ไม่ได้กรอกวันที่ */
+    if(!j.created){ j.created = j.start || j.end || j.surveyDate || todayISO(); dataUpgraded=true; }
+    if(j.doneAt===undefined) j.doneAt="";
+    if(j.status==="done" && !j.doneAt){ j.doneAt = j.end || j.created; dataUpgraded=true; }
     /* survey can now be: pending(รอสำรวจ) / done(สำรวจแล้ว) / missed(ไม่ได้ไปสำรวจ) / none(ไม่ต้องสำรวจ) */
     if(j.survey==="no") j.survey="none";
     /* survey team: allow 2-3 people to survey one job together — array of freelancer ids */
@@ -664,6 +662,11 @@ function migrate(d){
   return d;
 }
 function curMonth(){const n=new Date();return n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0");}
+function todayISO(){const n=new Date(),p=x=>String(x).padStart(2,"0");return n.getFullYear()+"-"+p(n.getMonth()+1)+"-"+p(n.getDate());}
+/* วันที่ที่ใช้จัดรอบ/จัดเดือน — ถ้าไม่ได้กรอกวันที่ไว้ ให้ใช้วันที่กดสถานะเสร็จ (doneAt) หรือวันที่บันทึกงาน (created) แทน */
+function jobStartDate(j){ return j.start || j.end || j.doneAt || j.created || ""; }
+function jobEndDate(j){ return j.end || j.doneAt || j.start || j.created || ""; }
+function dateInferred(j){ return !j.start && !j.end; }
 function firstMonth(d){const s=(d.jobs||[]).map(j=>j.start).filter(Boolean).sort();return s.length?s[0].slice(0,7):"";}
 function seedNextId(){let m=1;data.freelancers.forEach(f=>{const n=parseInt(String(f.id).replace(/\D/g,''));if(n>=m)m=n+1;});return m;}
 function save(){saveLocal();if(ONLINE&&session)scheduleCloud();}
@@ -693,10 +696,19 @@ function enforceOrder(idx){const j=data.jobs[idx];if(j.start&&j.end&&j.end<j.sta
   toast("วันสิ้นสุดต้องไม่ก่อนวันเริ่ม — ปรับให้เท่ากับวันเริ่มแล้ว");}}
 
 /* scope for dashboard (by start-month unless allMonths) + activeOnly */
-function inSelMonth(j){ if(data.allMonths) return true; if(!j.start) return false; const c=payCycle(data.selMonth); const e=j.end||j.start; return j.start<=c.end && e>=c.start; }
+/* งานอยู่ในรอบเดือนที่เลือกไหม — ใช้วันที่จริง ถ้าไม่มีก็ใช้วันที่บันทึกงาน
+   งานที่ "ยังไม่เสร็จ" และยังไม่กำหนดวันสิ้นสุด = ยังค้างอยู่ จึงเห็นได้ในรอบปัจจุบันด้วย */
+function jobInCycle(j,allowUndated){
+  if(data.allMonths) return true;
+  const c=payCycle(data.selMonth), s=jobStartDate(j), e=jobEndDate(j);
+  if(!s) return !!allowUndated;
+  if(j.status!=="done" && !j.end && s<=c.end) return true;
+  return s<=c.end && e>=c.start;
+}
+function inSelMonth(j){ return jobInCycle(j,false); }
 function scopeJobs(){ return data.jobs.filter(j=> inSelMonth(j) && (!data.activeOnly || j.status==="active")); }
-/* scope for list views (log/intake): jobs whose start is in the selected 26–25 cycle; undated always shown */
-function jobInScope(j){ if(data.allMonths) return true; if(!j.start) return true; const c=payCycle(data.selMonth); const e=j.end||j.start; return j.start<=c.end && e>=c.start; }
+/* scope for the work-log list; undated always shown */
+function jobInScope(j){ return jobInCycle(j,true); }
 /* build a calendar grid for an arbitrary date range (used for the 26–25 cycle window) */
 function calGrid(startISO,endISO,dayFn){
   const pad=n=>String(n).padStart(2,"0");
@@ -814,25 +826,53 @@ const SVSTAT={
 function surveyTeam(j){if(Array.isArray(j.surveyors))return j.surveyors.filter(Boolean);return j.who?[j.who]:[];}
 const STATUS={active:"🔧 กำลังทำ",done:"✅ เสร็จแล้ว",hold:"⏸️ HOLD (หยุดชะงัก)"};
 function whoOptions(id){return `<option value="" ${!id?"selected":""}>— ยังไม่มอบหมาย —</option>`+data.freelancers.map(f=>`<option value="${f.id}" ${f.id===id?"selected":""}>${esc(f.name)}</option>`).join("");}
-function newJob(over){return Object.assign({who:"",customer:"",duty:"",project:"",start:"",end:"",days:0,buildings:0,survey:"pending",surveyDate:"",pay:0,status:"active",checked:false},over||{});}
+function newJob(over){return Object.assign({who:"",customer:"",duty:"",project:"",start:"",end:"",days:0,buildings:0,survey:"pending",surveyDate:"",pay:0,status:"active",checked:false,created:todayISO(),doneAt:""},over||{});}
 /* compact survey-team display for the work-log survey cell */
 function teamMiniHtml(j){const t=surveyTeam(j);
   return t.length?("👥 "+t.map(id=>`<span class="stm-dot" style="background:${colorOf(id)}"></span>${esc(nameOf(id))}`).join(", ")):`<span style="color:var(--faint)">👤 ยังไม่ระบุผู้สำรวจ</span>`;}
+/* ---- โครงการ: คีย์ = ลูกค้า||โครงการ ---- */
+function projKey(j){ return (j.customer||"")+"||"+(j.project||""); }
+function projParts(k){ const i=String(k).indexOf("||"); return {cust:String(k).slice(0,i), proj:String(k).slice(i+2)}; }
+function projLabel(k){ const q=projParts(k); return (q.cust||"(ไม่ระบุลูกค้า)")+" · "+(q.proj||"(ยังไม่ตั้งชื่อโครงการ)"); }
+function syncProjFilter(inScope){
+  const sel=document.getElementById("filterProj"); if(!sel) return;
+  const keys=[]; inScope.forEach(x=>{const k=projKey(x.j); if(keys.indexOf(k)<0) keys.push(k);});
+  keys.sort((a,b)=>projLabel(a).localeCompare(projLabel(b),"th"));
+  if(filterProj && keys.indexOf(filterProj)<0) filterProj="";
+  sel.innerHTML=`<option value="">📁 ทุกโครงการ (${keys.length})</option>`+keys.map(k=>{
+    const c=inScope.filter(x=>projKey(x.j)===k).length;
+    return `<option value="${esc(k)}">${esc(projLabel(k))} · ${c} งาน</option>`;}).join("");
+  sel.value=filterProj;
+}
+function renameProjGroup(k){
+  const q=projParts(k);
+  const np=prompt("เปลี่ยนชื่อโครงการนี้ (มีผลกับทุกงานในกลุ่ม)", q.proj);
+  if(np===null) return;
+  const v=np.trim(); let c=0;
+  data.jobs.forEach(j=>{ if((j.customer||"")===q.cust && (j.project||"")===q.proj){ j.project=v; c++; } });
+  if(filterProj===k) filterProj=q.cust+"||"+v;
+  renderJobs(); save(); toast(`เปลี่ยนชื่อโครงการแล้ว ${c} งาน`);
+}
 function renderJobs(){
   const box=document.getElementById("jobs");
-  let list=data.jobs.map((j,idx)=>({j,idx})).filter(x=>jobInScope(x.j));
+  const inScope=data.jobs.map((j,idx)=>({j,idx})).filter(x=>jobInScope(x.j));
+  syncProjFilter(inScope);
+  let list=inScope;
   if(filterWho) list=list.filter(x=>x.j.who===filterWho);
   if(filterStatus) list=list.filter(x=>x.j.status===filterStatus);
+  if(filterProj) list=list.filter(x=>projKey(x.j)===filterProj);
   const scopeTxt=data.allMonths?"ทุกช่วงเวลา":`รอบ ${cycleLabel(data.selMonth)}`;
-  document.getElementById("logCount").textContent=`${scopeTxt} · ${list.length} งาน`;
-  if(!list.length){box.innerHTML=`<div class="empty"><div class="big">ยังไม่มีงานในเดือนนี้</div><div>กด “เพิ่มงานใหม่” เพื่อเริ่มบันทึก</div></div>`;return;}
-  box.innerHTML=list.map(({j,idx})=>{const col=colorOf(j.who);const sv=SURVEY[j.survey]||SURVEY.pending;
-    const noDate=!j.start;
+  const filtered=!!(filterWho||filterStatus||filterProj);
+  document.getElementById("logCount").textContent=`${scopeTxt} · ${list.length} งาน`+(filterProj?` · 📁 ${projLabel(filterProj)}`:"");
+  if(!list.length){box.innerHTML=`<div class="empty"><div class="big">${filtered?"ไม่มีงานที่ตรงกับตัวกรอง":"ยังไม่มีงานในเดือนนี้"}</div><div>${filtered?"ลองล้างตัวกรองด้านบน หรือสลับเดือนที่ดู":"กด “เพิ่มงานใหม่” เพื่อเริ่มบันทึก"}</div></div>`;return;}
+  const jobCard=({j,idx})=>{const col=colorOf(j.who);const sv=SURVEY[j.survey]||SURVEY.pending;
+    const noDate=dateInferred(j), noPayJ=(j.status==="done"&&num(j.pay)<=0);
     return `<div class="job ${j.status}${j.checked?' is-checked':''}" data-idx="${idx}">
       <div class="job-top">
         <select class="who-select" data-idx="${idx}" data-jf="who" style="background:${col}">${whoOptions(j.who)}</select>
         <select class="status-sel ${j.status}" data-idx="${idx}" data-jf="status">${Object.keys(STATUS).map(k=>`<option value="${k}" ${j.status===k?"selected":""}>${STATUS[k]}</option>`).join("")}</select>
-        ${noDate?`<span class="job-tag">⚠ ยังไม่ระบุวันที่</span>`:``}
+        ${noDate?`<span class="job-tag">📌 ไม่ได้ระบุวันที่ — ใช้วันที่บันทึก ${toDisplay(j.doneAt||j.created)}</span>`:``}
+        ${noPayJ?`<span class="job-tag">⚠ เสร็จแล้ว ยังไม่ใส่ค่าจ้าง</span>`:``}
         <button class="chk-btn ${j.checked?'on':''}" data-toggle="checked" data-idx="${idx}" title="ทำเครื่องหมายว่าตรวจแล้ว">${j.checked?'✅ ตรวจแล้ว':'⬜ ตรวจแล้ว'}</button>
         <button class="job-del no-print" data-deljob="${idx}" title="ลบงาน">✕</button>
       </div>
@@ -847,7 +887,24 @@ function renderJobs(){
         <div class="fld"><label>การสำรวจ</label><button class="survey-btn ${sv.cls}" data-toggle="survey" data-idx="${idx}">${sv.t}</button>${j.survey!=="none"?`<div class="survey-team-mini">${teamMiniHtml(j)} · <span class="stm-edit" data-svedit="${idx}" title="แก้ไขทีมสำรวจ/สถานะ">✏️ แก้ทีมสำรวจ</span></div>`:""}</div>
         <div class="fld"><label>วันที่สำรวจ</label>${dateField(idx,"surveyDate",j.surveyDate)}</div>
         <div class="fld"><label>ค่าจ้าง (บาท)</label><input class="num" type="number" min="0" data-idx="${idx}" data-jf="pay" value="${esc(j.pay)}"></div>
-      </div></div>`;}).join("");
+      </div></div>`;};
+  if(!groupProj){ box.innerHTML=list.map(jobCard).join(""); return; }
+  /* ---- โหมดจัดกลุ่มตามโครงการ ---- */
+  const groups={}, order=[];
+  list.forEach(x=>{const k=projKey(x.j); if(!groups[k]){groups[k]=[];order.push(k);} groups[k].push(x);});
+  order.sort((a,b)=>projLabel(a).localeCompare(projLabel(b),"th"));
+  box.innerHTML=order.map(k=>{
+    const items=groups[k], q=projParts(k);
+    const doneN=items.filter(x=>x.j.status==="done").length;
+    const sum=items.reduce((t,x)=>t+num(x.j.pay),0);
+    return `<div class="jg-head">
+      <div><div class="jg-cust">🏢 ${esc(q.cust||"(ไม่ระบุลูกค้า)")}</div>
+      <div class="jg-proj">📁 ${esc(q.proj||"(ยังไม่ตั้งชื่อโครงการ)")}</div></div>
+      <div class="jg-meta">${items.length} งาน · เสร็จ ${doneN} · ${baht(sum)}</div>
+      <button class="jg-btn no-print" data-projren="${esc(k)}" title="เปลี่ยนชื่อโครงการนี้ทั้งกลุ่ม">✏️</button>
+      <button class="jg-btn no-print" data-projadd="${esc(k)}" title="เพิ่มงานในโครงการนี้">➕</button>
+    </div>`+items.map(jobCard).join("");
+  }).join("");
 }
 
 /* ============ calendar ============ */
@@ -883,12 +940,12 @@ function payoutStats(){
   const per={}; data.freelancers.forEach(f=>per[f.id]={id:f.id,name:f.name,role:f.role,jobs:[],total:0,pendingVal:0,pendingCount:0});
   const cyc=data.allMonths?null:payCycle(data.selMonth);
   data.jobs.forEach(j=>{const p=per[j.who];if(!p)return;
-    const comp=String(j.end||j.start||"").slice(0,10);   // completion date = end (or start)
+    const comp=String(jobEndDate(j)||"").slice(0,10);   // วันที่เสร็จ = วันสิ้นสุด → วันที่กดเสร็จ → วันเริ่ม → วันที่บันทึกงาน
     if(j.status==="done"){
       const inCycle=data.allMonths?true:(comp && comp>=cyc.start && comp<=cyc.end);
       if(inCycle){p.jobs.push(j);p.total+=num(j.pay);}
     }else{
-      const inCycle=data.allMonths?true:(!j.start || j.start<=cyc.end);  // outstanding as of pay date
+      const inCycle=data.allMonths?true:(!jobStartDate(j) || jobStartDate(j)<=cyc.end);  // outstanding as of pay date
       if(inCycle){p.pendingVal+=num(j.pay);p.pendingCount++;}
     }
   });
@@ -906,65 +963,25 @@ function renderPay(){
     <div class="pb-total"><div class="t-label">ยอดรวมที่ต้องจ่ายรอบนี้</div><div class="t-val">${baht(grand)}</div></div>`;
   document.getElementById("payList").innerHTML=per.map(p=>{
     const col=colorOf(p.id);
-    const jobsHtml=p.jobs.length?p.jobs.map(j=>`<div class="pay-job">
+    const jobsHtml=p.jobs.length?p.jobs.map(j=>{const d=jobEndDate(j),inf=dateInferred(j),noPay=num(j.pay)<=0;
+      return `<div class="pay-job">
         <div><div class="pj-proj">${esc(j.project||"(ไม่มีชื่อโครงการ)")}</div>
-        <div class="pj-meta">${esc(j.duty||"")}${(j.end||j.start)?` · เสร็จ ${toDisplay(j.end||j.start)}`:""}</div></div>
-        <div class="pj-amt">${baht(num(j.pay))}</div></div>`).join(""):`<div class="pay-empty">— ยังไม่มีงานเสร็จในรอบนี้ —</div>`;
+        <div class="pj-meta">${esc(j.duty||"")}${d?` · เสร็จ ${toDisplay(d)}${inf?` <span class="pj-inf">(จากวันที่บันทึกงาน)</span>`:``}`:""}</div></div>
+        <div class="pj-amt${noPay?" zero":""}">${noPay?"⚠ ยังไม่ใส่ค่าจ้าง":baht(num(j.pay))}</div></div>`;}).join(""):`<div class="pay-empty">— ยังไม่มีงานเสร็จในรอบนี้ —</div>`;
+    const noPayN=p.jobs.filter(j=>num(j.pay)<=0).length;
+    const noPayBar=noPayN?`<div class="pay-warn">⚠ มี ${noPayN} งานที่เสร็จแล้วแต่ยังไม่ได้ใส่ค่าจ้าง — ไปกรอกช่อง “ค่าจ้าง (บาท)” ในหน้า “บันทึกงาน” แล้วยอดจะขึ้นทันที</div>`:"";
     const pending=p.pendingCount>0?`<div class="pay-pending">⏳ งานที่ยังไม่เสร็จ: ${p.pendingCount} งาน (มูลค่า ${baht(p.pendingVal)}) — ยังไม่จ่ายจนกว่าจะเปลี่ยนเป็น “เสร็จแล้ว”</div>`:"";
     return `<div class="pay-card">
       <div class="pay-card-head"><div class="avatar" style="background:${col};width:36px;height:36px;border-radius:10px">${esc((p.name||"?").trim().charAt(0)||"?")}</div>
         <div><div class="lc-name">${esc(p.name||"(ไม่มีชื่อ)")}</div><div class="pc-sub">${esc(p.role||"")} · เสร็จ ${p.jobs.length} งาน</div></div>
         <div class="pc-total"><div class="v">${baht(p.total)}</div><div class="l">รวมที่ต้องจ่าย</div></div></div>
-      <div class="pay-jobs">${jobsHtml}</div>${pending}</div>`;
+      <div class="pay-jobs">${jobsHtml}</div>${noPayBar}${pending}</div>`;
   }).join("");
-  const undated=data.jobs.filter(j=>j.status==="done" && !(j.end||j.start)).length;
-  const undatedNote=(!data.allMonths && undated>0)?` · ⚠ มีงานเสร็จที่ยังไม่ระบุวันที่ ${undated} งาน (ใส่วันที่สิ้นสุดเพื่อจัดเข้ารอบจ่าย)`:"";
-  document.getElementById("payNote").innerHTML=`หมายเหตุ: รอบจ่ายเงิน = งานที่เสร็จระหว่าง <b>วันที่ 26 ของเดือนก่อน ถึง 25 ของเดือนนี้</b> (1 เดือนพอดี) นับตาม “วันที่สิ้นสุดงาน” · จ่ายเฉพาะงานสถานะ “เสร็จแล้ว” — งาน “กำลังทำ”/“HOLD” ยังไม่จ่าย · งานที่เสร็จหลังวันที่ 25 จะไปอยู่รอบเดือนถัดไปโดยอัตโนมัติ (เลือก “เดือนที่ดู” ด้านบนเพื่อสลับรอบ)${undatedNote}`;
+  const noPayAll=per.reduce((s,p)=>s+p.jobs.filter(j=>num(j.pay)<=0).length,0);
+  const undatedNote=noPayAll>0?` · ⚠ รอบนี้มีงานที่เสร็จแล้วแต่ยังไม่ใส่ค่าจ้าง ${noPayAll} งาน — ยอดจึงยังไม่ขึ้น`:"";
+  document.getElementById("payNote").innerHTML=`หมายเหตุ: รอบจ่ายเงิน = งานที่เสร็จระหว่าง <b>วันที่ 26 ของเดือนก่อน ถึง 25 ของเดือนนี้</b> (1 เดือนพอดี) นับตาม “วันที่สิ้นสุดงาน” — ถ้าไม่ได้กรอกวันที่ ระบบจะใช้ <b>วันที่กดสถานะ “เสร็จแล้ว”</b> หรือ <b>วันที่บันทึกงาน</b> แทนโดยอัตโนมัติ · จ่ายเฉพาะงานสถานะ “เสร็จแล้ว” — งาน “กำลังทำ”/“HOLD” ยังไม่จ่าย · งานที่เสร็จหลังวันที่ 25 จะไปอยู่รอบเดือนถัดไปโดยอัตโนมัติ (เลือก “เดือนที่ดู” ด้านบนเพื่อสลับรอบ)${undatedNote}`;
 }
 
-/* ============ intake (distribute by customer) ============ */
-function renderIntake(){
-  const jobs=data.jobs.map((j,idx)=>({j,idx})).filter(x=>jobInScope(x.j));
-  const total=jobs.length, unassigned=jobs.filter(x=>!x.j.who).length;
-  const custCount=new Set(jobs.map(x=>x.j.customer||"(ไม่ระบุ)")).size;
-  const projCount=new Set(jobs.map(x=>`${x.j.customer||""}||${x.j.project||""}`)).size;
-  document.getElementById("intakeSum").innerHTML=
-    `<div class="intake-stat"><div class="n">${custCount}</div><div class="l">ลูกค้า</div></div>
-     <div class="intake-stat"><div class="n">${projCount}</div><div class="l">โครงการ</div></div>
-     <div class="intake-stat"><div class="n">${total}</div><div class="l">คน-งาน (ผู้รับผิดชอบ)</div></div>
-     <div class="intake-stat unassigned"><div class="n">${unassigned}</div><div class="l">ยังไม่มอบหมาย</div></div>`;
-  const byCust={}; jobs.forEach(x=>{const c=x.j.customer||"(ไม่ระบุลูกค้า)";(byCust[c]=byCust[c]||[]).push(x);});
-  const custNames=Object.keys(byCust).sort((a,b)=>a==="(ไม่ระบุลูกค้า)"?1:b==="(ไม่ระบุลูกค้า)"?-1:a.localeCompare(b,'th'));
-  document.getElementById("intakeList").innerHTML=custNames.map(cn=>{
-    const realCust=cn==="(ไม่ระบุลูกค้า)"?"":cn; const items=byCust[cn];
-    const unCnt=items.filter(x=>!x.j.who).length, hasUn=unCnt>0;
-    const byProj={}; items.forEach(x=>{const pk=x.j.project||"(ยังไม่ตั้งชื่อโครงการ)";(byProj[pk]=byProj[pk]||[]).push(x);});
-    const projNames=Object.keys(byProj);
-    const projBlocks=projNames.map(pn=>{
-      const realProj=pn==="(ยังไม่ตั้งชื่อโครงการ)"?"":pn; const people=byProj[pn];
-      const punc=people.filter(x=>!x.j.who).length;
-      const rows=people.map(({j,idx})=>{
-        const stTxt=j.status==="done"?"✅ เสร็จ":j.status==="hold"?"⏸ HOLD":"🔧 กำลังทำ";
-        const col=colorOf(j.who);
-        return `<div class="intake-row ${!j.who?'unassigned':''}">
-          <div class="ir-proj"><input data-idx="${idx}" data-jf="duty" value="${esc(j.duty)}" placeholder="หน้าที่ที่ช่วย เช่น คำนวณ / เขียนแบบ / สำรวจ"></div>
-          <select class="assign-sel ${!j.who?'none':''}" data-idx="${idx}" data-jf="who" style="${j.who?`background:${col}`:''}">${whoOptions(j.who)}</select>
-          <span class="st-badge ${j.status}">${stTxt}</span>
-          <button class="ir-del no-print" data-deljob="${idx}" title="ลบคนนี้ออกจากงาน">✕</button></div>`;
-      }).join("");
-      return `<div class="proj-block">
-        <div class="proj-head"><span class="p-ic">📁</span><input class="proj-rename" data-oldcust="${esc(realCust)}" data-oldproj="${esc(realProj)}" value="${esc(realProj)}" placeholder="(ชื่อโครงการ / อาคาร)">
-          <span class="p-count">${people.length} คน${punc>0?` · <span style="color:var(--red)">ยังไม่มอบ ${punc}</span>`:''}</span></div>
-        ${rows}
-        <button class="add-person no-print" data-addcust="${esc(realCust)}" data-addproj="${esc(realProj)}">➕ เพิ่มคนช่วยงานนี้</button></div>`;
-    }).join("");
-    return `<div class="cust-group ${hasUn?'has-unassigned':''}">
-      <div class="cust-head"><div class="c-ic">🏢</div>
-        <input class="cust-rename" data-oldcust="${esc(realCust)}" value="${esc(realCust)}" placeholder="(พิมพ์ชื่อลูกค้า)">
-        <span class="c-count">${projNames.length} โครงการ · ${items.length} คน${hasUn?` · <span style="color:var(--red)">ยังไม่มอบ ${unCnt}</span>`:` · <span style="color:var(--green)">มอบครบ ✓</span>`}</span></div>
-      <div class="cust-body">${projBlocks}<button class="add-proj no-print" data-addcust="${esc(realCust)}">➕ เพิ่มโครงการใหม่ให้ลูกค้ารายนี้</button></div></div>`;
-  }).join("") || `<div class="empty"><div class="big">ยังไม่มีงาน</div><div>กด “เพิ่มงาน/ลูกค้าใหม่” เพื่อเริ่มกระจายงาน</div></div>`;
-}
 
 /* ============ status matrix (who does what, by status) ============ */
 function renderMatrix(){
@@ -1045,9 +1062,16 @@ document.getElementById("jobs").addEventListener("input",e=>{const t=e.target,id
 });
 document.getElementById("jobs").addEventListener("change",e=>{const t=e.target;
   if(t.classList.contains("date-native")){const[idx,jf]=t.dataset.native.split(":");const i=+idx;data.jobs[i][jf]=t.value;const txt=document.querySelector(`.date-text[data-idx="${idx}"][data-jf="${jf}"]`);if(txt)txt.value=toDisplay(t.value);if(jf==="start")updateEndMin(i);enforceOrder(i);autoDays(i);save();return;}
-  if(t.dataset.jf==="status"){const idx=+t.dataset.idx;data.jobs[idx].status=t.value;renderJobs();save();return;}
+  if(t.dataset.jf==="status"){const idx=+t.dataset.idx,j=data.jobs[idx];j.status=t.value;
+    if(t.value==="done"){ if(!j.doneAt) j.doneAt=j.end||todayISO(); }else{ j.doneAt=""; }
+    renderJobs();save();return;}
   if(t.dataset.jf==="who"){const idx=+t.dataset.idx;data.jobs[idx].who=t.value;t.style.background=colorOf(t.value);save();}});
 document.getElementById("jobs").addEventListener("click",e=>{
+  const pren=e.target.closest("[data-projren]");
+  if(pren){ renameProjGroup(pren.dataset.projren); return; }
+  const padd=e.target.closest("[data-projadd]");
+  if(padd){ const q=projParts(padd.dataset.projadd); data.jobs.unshift(newJob({customer:q.cust,project:q.proj}));
+    renderJobs(); save(); toast("เพิ่มงานในโครงการนี้แล้ว — เลือกผู้รับผิดชอบและใส่ค่าจ้างได้เลย"); return; }
   const pick=e.target.closest("[data-pick]");
   if(pick){const[idx,jf]=pick.dataset.pick.split(":");const nat=document.querySelector(`.date-native[data-native="${idx}:${jf}"]`);if(nat){try{nat.showPicker();}catch(err){nat.focus();nat.click();}}return;}
   const sve=e.target.closest("[data-svedit]");
@@ -1062,26 +1086,16 @@ document.getElementById("jobs").addEventListener("click",e=>{
 });
 document.getElementById("addJob").addEventListener("click",()=>{
   const start=data.allMonths?"":(data.selMonth?data.selMonth+"-01":"");
-  data.jobs.unshift(newJob({start}));
+  const over={start};
+  if(filterProj){const q=projParts(filterProj);over.customer=q.cust;over.project=q.proj;}
+  data.jobs.unshift(newJob(over));
   renderJobs();save();
 });
 document.getElementById("filterWho").addEventListener("change",e=>{filterWho=e.target.value;renderJobs();});
 document.getElementById("filterStatus").addEventListener("change",e=>{filterStatus=e.target.value;renderJobs();});
+document.getElementById("filterProj").addEventListener("change",e=>{filterProj=e.target.value;renderJobs();});
+document.getElementById("groupProj").addEventListener("change",e=>{groupProj=e.target.checked;renderJobs();});
 
-/* intake events */
-document.getElementById("intakeView").addEventListener("input",e=>{const t=e.target,idx=+t.dataset.idx,jf=t.dataset.jf;if(isNaN(idx)||!jf)return;data.jobs[idx][jf]=t.value;save();});
-document.getElementById("intakeView").addEventListener("change",e=>{const t=e.target;
-  if(t.classList.contains("assign-sel")){const idx=+t.dataset.idx;data.jobs[idx].who=t.value;renderIntake();save();return;}
-  if(t.classList.contains("proj-rename")){const oc=t.dataset.oldcust||"",op=t.dataset.oldproj||"";const np=t.value.trim();data.jobs.forEach(j=>{if((j.customer||"")===oc&&(j.project||"")===op)j.project=np;});renderIntake();save();return;}
-  if(t.classList.contains("cust-rename")){const oldC=t.dataset.oldcust||"";const nc=t.value.trim();data.jobs.forEach(j=>{if((j.customer||"")===oldC)j.customer=nc;});renderIntake();save();return;}});
-document.getElementById("intakeView").addEventListener("click",e=>{
-  const del=e.target.closest("[data-deljob]");
-  if(del){const idx=+del.dataset.deljob;if(confirm("ลบคนนี้ออกจากงาน?")){data.jobs.splice(idx,1);renderIntake();save();}return;}
-  const apn=e.target.closest("[data-addproj]");   // add a helper to an existing project (same customer+project)
-  if(apn){data.jobs.push(newJob({customer:apn.dataset.addcust||"",project:apn.dataset.addproj||""}));renderIntake();save();return;}
-  const ap=e.target.closest("[data-addcust]");     // add a new project for this customer
-  if(ap){data.jobs.push(newJob({customer:ap.dataset.addcust||""}));renderIntake();save();return;}});
-document.getElementById("addCustomerJob").addEventListener("click",()=>{data.jobs.unshift(newJob());renderIntake();save();toast("เพิ่มงานใหม่ — ใส่ชื่อลูกค้า/โครงการและมอบหมายได้เลย");});
 
 /* team calendar: click an entry -> jump to that job in the work log */
 document.getElementById("calBody").addEventListener("click",e=>{
@@ -1163,26 +1177,24 @@ function setMbScope(){const c=payCycle(data.selMonth);document.getElementById("m
 
 /* tabs */
 function setView(v){
-  document.body.classList.remove("view-cal","view-dash","view-pay","view-intake","view-matrix","view-survey");
+  document.body.classList.remove("view-cal","view-dash","view-pay","view-matrix","view-survey");
   if(v!=="log")document.body.classList.add("view-"+v);
-  [["tabLog","log"],["tabIntake","intake"],["tabMatrix","matrix"],["tabCal","cal"],["tabSurvey","survey"],["tabDash","dash"],["tabPay","pay"]].forEach(([id,k])=>document.getElementById(id).classList.toggle("active",v===k));
+  [["tabLog","log"],["tabMatrix","matrix"],["tabCal","cal"],["tabSurvey","survey"],["tabDash","dash"],["tabPay","pay"]].forEach(([id,k])=>document.getElementById(id).classList.toggle("active",v===k));
   if(v==="log"){renderRoster();renderJobs();}
   else if(v==="cal"){renderCal();}
   else if(v==="dash"){renderDash();}
   else if(v==="pay"){renderPay();}
-  else if(v==="intake"){renderIntake();}
   else if(v==="matrix"){renderMatrix();}
   else if(v==="survey"){renderSurveyCal();}
 }
 document.getElementById("tabLog").addEventListener("click",()=>setView("log"));
-document.getElementById("tabIntake").addEventListener("click",()=>setView("intake"));
 document.getElementById("tabMatrix").addEventListener("click",()=>setView("matrix"));
 document.getElementById("tabCal").addEventListener("click",()=>setView("cal"));
 document.getElementById("tabSurvey").addEventListener("click",()=>setView("survey"));
 document.getElementById("tabDash").addEventListener("click",()=>setView("dash"));
 document.getElementById("tabPay").addEventListener("click",()=>setView("pay"));
 
-function refreshAll(){setMbScope();renderRoster();renderJobs();renderIntake();renderMatrix();renderCal();renderSurveyCal();renderDash();renderPay();}
+function refreshAll(){setMbScope();renderRoster();renderJobs();renderMatrix();renderCal();renderSurveyCal();renderDash();renderPay();}
 
 /* toolbar */
 document.getElementById("saveBtn").addEventListener("click",async()=>{
@@ -1337,6 +1349,7 @@ async function cloudLoad(silent){
     syncControls(); refreshAll(); saveLocal();
     setFileState("ok","☁️ ฐานข้อมูลกลาง · 💾 บันทึกล่าสุด "+updatedLabel());
     if(!silent) toast("โหลดข้อมูลล่าสุดแล้ว ✓ (บันทึกล่าสุด "+updatedLabel()+")");
+    if(dataUpgraded){ dataUpgraded=false; lastSentJSON=""; cloudSave(false); }   /* เติมวันที่บันทึกงานให้ข้อมูลเก่า แล้วเซฟกลับ */
   }catch(err){ setFileState("err","โหลดไม่สำเร็จ: "+((err&&err.message)||"")); }
 }
 
